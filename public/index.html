@@ -1,116 +1,213 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#071321">
+<meta name="theme-color" content="#090611">
 <title>StreamPlay</title>
+
 <style>
-:root{color-scheme:dark;--bg:#071321;--panel:#0e2032;--panel2:#132b40;--cyan:#00c9e8;--muted:#9db2c4}
+:root{
+--bg:#090611;
+--panel:#151020;
+--panel2:#211633;
+--purple:#8b35ed;
+--pink:#c04aff;
+--text:#fff;
+--muted:#aaa0b9;
+}
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(145deg,#06101c,#0a1b2b);color:#f4f8fb;font:15px Arial,sans-serif}
-header{padding:17px 20px;background:#081725;border-bottom:1px solid #18364c;display:flex;align-items:center;justify-content:space-between}
-.brand{font-size:24px;font-weight:800;letter-spacing:.4px}
-.brand span{color:var(--cyan)}
-main{max-width:1100px;margin:auto;padding:20px}
-.card{background:var(--panel);border:1px solid #1c3a50;border-radius:15px;padding:18px;margin-bottom:16px}
-h2{font-size:18px;margin:0 0 14px}
-label{display:block;color:var(--muted);font-size:13px;margin:10px 0 6px}
-input{width:100%;padding:13px;border-radius:9px;border:1px solid #29485e;background:#071725;color:white;font-size:15px}
-button{border:0;border-radius:9px;padding:12px 16px;background:var(--cyan);color:#03131d;font-weight:700;font-size:14px;cursor:pointer}
-button.secondary{background:#203b50;color:#eaf5fb}
+body{
+margin:0;background:var(--bg);color:var(--text);
+font:15px Arial,sans-serif
+}
+header{
+background:#100a1b;padding:17px;
+display:flex;align-items:center;justify-content:space-between;
+border-bottom:1px solid #39234f;
+position:sticky;top:0;z-index:10
+}
+.brand{font-size:25px;font-weight:bold}
+.brand span{color:var(--pink)}
+main{max-width:1150px;margin:auto;padding:15px}
+.card{
+background:var(--panel);border:1px solid #352448;
+border-radius:14px;padding:16px;margin-bottom:15px
+}
+h2{font-size:18px;margin:0 0 13px}
+label{display:block;color:var(--muted);margin:12px 0 6px}
+input,select{
+width:100%;padding:13px;background:#0b0812;
+border:1px solid #45315b;border-radius:9px;
+color:white;font-size:15px
+}
+button{
+background:var(--purple);color:white;border:0;
+border-radius:9px;padding:12px 15px;
+font-weight:bold;cursor:pointer
+}
+button.secondary{background:#30223f}
+button.active{background:#b044fa}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
-#status{color:#ffd27a;min-height:22px;margin-top:12px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
-.tabs button.active{background:#087f9c;color:white}
-.content{display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:14px}
-.list{max-height:420px;overflow:auto}
-.item{padding:12px;border-bottom:1px solid #20394c;cursor:pointer}
-.item:hover{background:#17344a}
-video{width:100%;max-height:420px;background:#000;border-radius:12px;aspect-ratio:16/9}
-#playerTitle{color:var(--muted);margin:8px 0 12px}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:15px}
+.tabs button{white-space:nowrap}
+.content{display:grid;grid-template-columns:260px 1fr;gap:14px}
+.list{max-height:400px;overflow-y:auto}
+.item{
+padding:13px;border-bottom:1px solid #30213e;
+cursor:pointer
+}
+.item:hover{background:#302044}
+.item.selected{background:#49246a}
+video{
+width:100%;background:black;border-radius:12px;
+aspect-ratio:16/9;max-height:450px
+}
+#playerTitle{color:var(--muted);margin:10px 0}
+#status{color:#d7aaff;margin-top:12px;min-height:20px}
 .small{font-size:12px;color:var(--muted);line-height:1.5}
-#homeAds{text-align:center;overflow:hidden}
-#homeAds .ad-label{font-size:11px;color:var(--muted);margin-bottom:8px}
-#homeAds .ad-content{display:flex;justify-content:center;align-items:center;min-height:50px}
+#homeAds{text-align:center}
 #homeAds[hidden]{display:none}
+.ad-label{font-size:11px;color:var(--muted);margin-bottom:8px}
+.ad-content{display:flex;justify-content:center;overflow:hidden}
+.settings{display:none}
+.settings.open{display:block}
+.favorite{color:#ffd45c}
 @media(max-width:650px){
 .row,.content{grid-template-columns:1fr}
-main{padding:12px}
-.list{max-height:240px}
+.list{max-height:230px}
+main{padding:10px}
 }
 </style>
+
+<script>
+window.__onGCastApiAvailable=function(available){
+ if(available)window.castAvailable=true;
+};
+</script>
+<script
+src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1">
+</script>
 </head>
+
 <body>
 
 <header>
 <div class="brand">STREAM<span>PLAY</span></div>
-<div class="small">Seu player IPTV</div>
+<button class="secondary" onclick="openSettings()">⚙ Configurações</button>
 </header>
 
 <main>
 
 <section class="card">
-<h2>Conectar ao IPTV</h2>
+<h2>Conectar IPTV</h2>
 
 <div class="row">
 <div>
 <label>Servidor</label>
-<input id="server" value="http://spacedns.online" autocomplete="url">
+<input id="server" value="http://spacedns.online">
 </div>
 <div>
 <label>Usuário</label>
-<input id="username" autocomplete="username" placeholder="Seu usuário">
+<input id="username" placeholder="Usuário IPTV">
 </div>
 </div>
 
 <label>Senha</label>
-<input id="password" type="password" autocomplete="current-password" placeholder="Sua senha">
+<input id="password" type="password" placeholder="Senha IPTV">
 
 <div class="actions">
-<button id="connect">Conectar</button>
-<button class="secondary" id="disconnect">Limpar dados</button>
+<button onclick="connectIPTV()">Conectar</button>
+<button class="secondary" onclick="clearConnection()">Limpar</button>
 </div>
 
-<div id="status" role="status"></div>
-
-<p class="small">As credenciais são enviadas ao servidor StreamPlay para consultar o provedor configurado. Não compartilhe o endereço privado do seu player nem suas credenciais.</p>
+<div id="status"></div>
 </section>
 
-<!-- ANÚNCIO VISÍVEL NA TELA INICIAL -->
+<section class="card">
+<h2>Minhas listas</h2>
+
+<label>Adicionar lista M3U/M3U8 por URL</label>
+<input id="playlistURL" placeholder="https://servidor.com/lista.m3u">
+
+<div class="actions">
+<button onclick="addURL()">Adicionar URL</button>
+<button class="secondary" onclick="document.getElementById('playlistFile').click()">Importar arquivo</button>
+<input id="playlistFile" type="file" accept=".m3u,.m3u8,text/plain" hidden onchange="importFile(event)">
+</div>
+
+<div id="playlistNames" class="small"></div>
+</section>
+
 <section class="card" id="homeAds">
 <div class="ad-label">PUBLICIDADE</div>
 <div class="ad-content">
 <script>
-  atOptions = {
-    'key' : 'fa08f58745eb07d27edbcd78ce349263',
-    'format' : 'iframe',
-    'height' : 50,
-    'width' : 320,
-    'params' : {}
-  };
+atOptions={
+'key':'fa08f58745eb07d27edbcd78ce349263',
+'format':'iframe',
+'height':50,
+'width':320,
+'params':{}
+};
 </script>
-<script data-cfasync="false" src="https://bancadeltempoidea.org/22/fa08f58745eb07d27edbcd78ce349263"></script>
+<script data-cfasync="false"
+src="https://bancadeltempoidea.org/22/fa08f58745eb07d27edbcd78ce349263">
+</script>
 </div>
 </section>
 
 <section class="card">
 <div class="tabs">
-<button class="active" data-kind="live">TV ao vivo</button>
-<button class="secondary" data-kind="movie">Filmes</button>
-<button class="secondary" data-kind="series">Séries</button>
+<button class="active" data-kind="live" onclick="changeKind('live')">TV ao vivo</button>
+<button class="secondary" data-kind="movie" onclick="changeKind('movie')">Filmes</button>
+<button class="secondary" data-kind="series" onclick="changeKind('series')">Séries</button>
+<button class="secondary" data-kind="favorites" onclick="showFavorites()">Favoritos</button>
 </div>
 
-<div class="content">
+<input id="search" placeholder="Pesquisar conteúdo..." oninput="renderItems()">
+
+<div class="content" style="margin-top:15px">
 <div>
 <h2 id="listHeading">Canais</h2>
-<div id="items" class="list small">Conecte sua conta para carregar a lista.</div>
+<div id="items" class="list small">
+Adicione uma lista ou conecte seu IPTV.
 </div>
+</div>
+
 <div>
-<video id="video" controls playsinline></video>
-<div id="playerTitle">Selecione um conteúdo para reproduzir.</div>
+<div class="actions">
+<button class="secondary" onclick="castTV()">📺 Transmitir para TV</button>
+<button class="secondary" onclick="toggleFavorite()">☆ Favoritar</button>
 </div>
+
+<video id="video" controls playsinline></video>
+<div id="playerTitle">Selecione um conteúdo.</div>
+</div>
+</div>
+</section>
+
+<section class="card settings" id="settings">
+<h2>Configurações</h2>
+
+<label>Idioma</label>
+<select id="language">
+<option value="pt-BR">Português</option>
+<option value="en">English</option>
+</select>
+
+<label>Qualidade do player</label>
+<select id="quality">
+<option value="auto">Automática</option>
+<option value="high">Alta</option>
+<option value="medium">Média</option>
+</select>
+
+<div class="actions">
+<button onclick="saveSettings()">Salvar configurações</button>
+<button class="secondary" onclick="openSettings()">Fechar</button>
 </div>
 </section>
 
@@ -118,75 +215,222 @@ main{padding:12px}
 
 <script>
 const $=id=>document.getElementById(id);
-let creds=null, activeKind="live", records=[];
 
-const status=t=>$("status").textContent=t;
+let creds=null;
+let activeKind="live";
+let records=[];
+let currentItem=null;
+let playlists=[];
+let favorites=JSON.parse(localStorage.getItem("sp_favorites")||"[]");
+let castSession=null;
 
-function showAds(){
- $("homeAds").hidden=false;
+function status(message){
+ $("status").textContent=message;
 }
 
-function hideAds(){
- $("homeAds").hidden=true;
+function openSettings(){
+ $("settings").classList.toggle("open");
 }
 
-$("video").addEventListener("play",hideAds);
-$("video").addEventListener("pause",showAds);
-$("video").addEventListener("ended",showAds);
+function saveSettings(){
+ localStorage.setItem("sp_language",$("language").value);
+ localStorage.setItem("sp_quality",$("quality").value);
+ status("Configurações salvas.");
+}
+
+$("language").value=localStorage.getItem("sp_language")||"pt-BR";
+$("quality").value=localStorage.getItem("sp_quality")||"auto";
+
+function savePlaylists(){
+ localStorage.setItem("sp_playlists",JSON.stringify(playlists));
+ renderPlaylists();
+}
+
+function renderPlaylists(){
+ $("playlistNames").innerHTML="";
+ playlists.forEach((p,i)=>{
+  let div=document.createElement("div");
+  div.className="item";
+  div.textContent=p.name+" — ";
+  let del=document.createElement("button");
+  del.textContent="Excluir";
+  del.className="secondary";
+  del.onclick=()=>{
+   playlists.splice(i,1);
+   savePlaylists();
+  };
+  div.appendChild(del);
+  $("playlistNames").appendChild(div);
+ });
+}
+
+playlists=JSON.parse(localStorage.getItem("sp_playlists")||"[]");
+renderPlaylists();
+
+function parseM3U(text){
+ let lines=text.split(/\r?\n/);
+ let result=[];
+ let current=null;
+
+ for(let line of lines){
+  line=line.trim();
+
+  if(line.startsWith("#EXTINF")){
+   let name=line.split(",").pop()||"Sem nome";
+   let logo=(line.match(/tvg-logo="([^"]*)"/)||[])[1]||"";
+   let group=(line.match(/group-title="([^"]*)"/)||[])[1]||"Outros";
+
+   current={name,logo,group};
+  }
+  else if(line&&!line.startsWith("#")&&current){
+   current.url=line;
+   result.push(current);
+   current=null;
+  }
+ }
+
+ return result;
+}
+
+function addURL(){
+ let url=$("playlistURL").value.trim();
+ if(!url)return status("Informe a URL.");
+
+ let name="Lista "+(playlists.length+1);
+ playlists.push({name,url,type:"url"});
+ savePlaylists();
+ $("playlistURL").value="";
+ status("Lista adicionada. Carregue-a para utilizar.");
+}
+
+function importFile(event){
+ let file=event.target.files[0];
+ if(!file)return;
+
+ let reader=new FileReader();
+
+ reader.onload=()=>{
+  let items=parseM3U(reader.result);
+  if(!items.length)return status("Nenhum canal encontrado.");
+
+  playlists.push({
+   name:file.name,
+   type:"file",
+   items
+  });
+
+  savePlaylists();
+  records=items;
+  activeKind="live";
+  renderItems();
+  status(items.length+" itens importados.");
+ };
+
+ reader.readAsText(file);
+ event.target.value="";
+}
+
+async function loadPlaylist(p){
+ try{
+  if(p.type==="file"){
+   records=p.items;
+  }else{
+   let response=await fetch(p.url);
+   if(!response.ok)throw new Error("Não foi possível baixar a lista.");
+   records=parseM3U(await response.text());
+  }
+
+  activeKind="live";
+  renderItems();
+  status("Lista carregada: "+records.length+" itens.");
+ }catch(e){
+  status(e.message);
+ }
+}
 
 async function api(params={}){
- const r=await fetch("/api/xtream",{
+ const response=await fetch("/api/xtream",{
   method:"POST",
   headers:{"Content-Type":"application/json"},
   body:JSON.stringify({...creds,endpoint:"player_api.php",params})
  });
 
- const text=await r.text();
+ const text=await response.text();
  let data;
 
  try{
   data=JSON.parse(text);
  }catch{
-  throw new Error("Resposta inesperada do servidor IPTV.");
+  throw new Error("Resposta inválida do servidor.");
  }
 
- if(!r.ok)throw new Error(data.error||"Falha ao consultar o servidor.");
+ if(!response.ok)throw new Error(data.error||"Erro IPTV.");
  return data;
 }
 
-function labelFor(kind){
- return kind==="live"?"Canais":kind==="movie"?"Filmes":"Séries";
+async function connectIPTV(){
+ let server=$("server").value.trim().replace(/\/+$/,"");
+
+ if(!server.startsWith("http")){
+  return status("Informe um servidor válido.");
+ }
+
+ creds={
+  server,
+  username:$("username").value.trim(),
+  password:$("password").value
+ };
+
+ if(!creds.username||!creds.password){
+  return status("Informe usuário e senha.");
+ }
+
+ status("Conectando...");
+
+ try{
+  let info=await api({});
+
+  if(info.user_info&&info.user_info.auth===0){
+   throw new Error("Usuário ou senha incorretos.");
+  }
+
+  if(info.user_info&&info.user_info.status==="Disabled"){
+   throw new Error("Conta desativada.");
+  }
+
+  status("Conectado! Carregando canais.");
+  await loadKind("live");
+
+ }catch(e){
+  creds=null;
+  status(e.message);
+ }
 }
 
 async function loadKind(kind){
  activeKind=kind;
- $("listHeading").textContent=labelFor(kind);
+
+ $("listHeading").textContent=
+ kind==="live"?"Canais":
+ kind==="movie"?"Filmes":"Séries";
+
  $("items").textContent="Carregando...";
 
- document.querySelectorAll(".tabs button").forEach(b=>{
-  b.classList.toggle("active",b.dataset.kind===kind);
-  b.classList.toggle("secondary",b.dataset.kind!==kind);
- });
-
  try{
-  const categories=await api({
-   action:kind==="live"?"get_live_categories":
-   kind==="movie"?"get_vod_categories":"get_series_categories"
-  });
+  let action=kind==="live"?"get_live_categories":
+  kind==="movie"?"get_vod_categories":"get_series_categories";
 
-  const categoryIds=Array.isArray(categories)
-   ?categories.map(x=>x.category_id).filter(Boolean):[];
-
+  let categories=await api({action});
   let all=[];
 
-  for(const id of categoryIds){
-   const part=await api({
+  for(let category of Array.isArray(categories)?categories:[]){
+   let streams=await api({
     action:kind==="live"?"get_live_streams":
     kind==="movie"?"get_vod_streams":"get_series",
-    category_id:id
+    category_id:category.category_id
    });
 
-   if(Array.isArray(part))all.push(...part);
+   if(Array.isArray(streams))all.push(...streams);
   }
 
   if(!all.length){
@@ -201,122 +445,181 @@ async function loadKind(kind){
 
  }catch(e){
   $("items").textContent=e.message;
-  status("Não foi possível carregar a lista.");
+  status("Erro ao carregar catálogo.");
  }
+}
+
+function changeKind(kind){
+ if(!creds){
+  status("Conecte sua conta IPTV primeiro.");
+  return;
+ }
+ loadKind(kind);
 }
 
 function renderItems(){
- const box=$("items");
+ let box=$("items");
  box.innerHTML="";
 
- if(!records.length){
-  box.textContent="Nenhum conteúdo retornado pelo provedor.";
+ let search=$("search").value.toLowerCase();
+
+ let filtered=records.filter(item=>
+  (item.name||"").toLowerCase().includes(search)
+ );
+
+ if(!filtered.length){
+  box.textContent="Nenhum conteúdo encontrado.";
   return;
  }
 
- records.forEach(item=>{
-  const name=item.name||"Sem nome";
-  const el=document.createElement("div");
+ filtered.forEach(item=>{
+  let el=document.createElement("div");
   el.className="item";
-  el.textContent=name;
+  el.textContent=item.name||"Sem nome";
   el.onclick=()=>play(item);
   box.appendChild(el);
  });
+}
 
- status(records.length+" itens carregados.");
+function showFavorites(){
+ activeKind="favorites";
+ $("listHeading").textContent="Favoritos";
+ records=favorites;
+ renderItems();
+}
+
+function toggleFavorite(){
+ if(!currentItem)return status("Selecione um conteúdo primeiro.");
+
+ let id=currentItem.stream_id||currentItem.series_id||currentItem.id||currentItem.url;
+
+ let index=favorites.findIndex(x=>
+  (x.stream_id||x.series_id||x.id||x.url)===id
+ );
+
+ if(index>=0){
+  favorites.splice(index,1);
+  status("Removido dos favoritos.");
+ }else{
+  favorites.push(currentItem);
+  status("Adicionado aos favoritos.");
+ }
+
+ localStorage.setItem("sp_favorites",JSON.stringify(favorites));
 }
 
 function play(item){
- let id=item.stream_id||item.series_id||item.id;
+ currentItem=item;
 
- if(!id){
-  status("Não foi possível identificar este conteúdo.");
-  return;
+ let url=item.url;
+
+ if(!url&&creds){
+  let id=item.stream_id||item.series_id||item.id;
+  if(!id)return status("Conteúdo sem identificador.");
+
+  if(activeKind==="series"){
+   return status("Selecione um episódio no catálogo do provedor.");
+  }
+
+  let ext=activeKind==="live"?"ts":
+  item.container_extension||"mp4";
+
+  url=creds.server+"/"+(activeKind==="live"?"live":"movie")+
+  "/"+encodeURIComponent(creds.username)+
+  "/"+encodeURIComponent(creds.password)+
+  "/"+encodeURIComponent(id)+"."+ext;
  }
 
- let ext=activeKind==="live"?"ts":
- activeKind==="movie"?(item.container_extension||"mp4"):"mp4";
-
- if(activeKind==="series"){
-  status("Abra os episódios de séries no catálogo do provedor; esta versão inicial lista as séries.");
-  return;
- }
-
- const base=$("server").value.trim().replace(/\/+$/,"");
-
- const url=base+"/"+(activeKind==="live"?"live":"movie")+
- "/"+encodeURIComponent(creds.username)+
- "/"+encodeURIComponent(creds.password)+
- "/"+encodeURIComponent(id)+"."+ext;
+ if(!url)return status("Endereço de reprodução não encontrado.");
 
  $("video").src=url;
  $("playerTitle").textContent=item.name||"Reproduzindo";
 
  $("video").play().catch(()=>{
-  status("Toque em reproduzir. Se não iniciar, o formato pode não ser compatível com o navegador.");
+  status("Toque em reproduzir. Verifique a compatibilidade do formato.");
  });
 }
 
-$("connect").onclick=async()=>{
- const server=$("server").value.trim().replace(/\/+$/,"");
-
- if(server!=="http://spacedns.online"&&server!=="https://spacedns.online"){
-  status("Este servidor ainda está configurado para spacedns.online.");
-  return;
- }
-
- creds={
-  username:$("username").value.trim(),
-  password:$("password").value
- };
-
- if(!creds.username||!creds.password){
-  status("Informe usuário e senha.");
-  return;
- }
-
- status("Conectando...");
-
- try{
-  const info=await api({});
-
-  if(info.user_info&&info.user_info.auth===0)
-   throw new Error("Usuário ou senha recusados pelo provedor.");
-
-  if(info.user_info&&info.user_info.status==="Disabled")
-   throw new Error("Conta desativada pelo provedor.");
-
-  status("Conectado! Carregando canais...");
-  await loadKind("live");
-
- }catch(e){
-  status(e.message);
-  creds=null;
- }
-};
-
-$("disconnect").onclick=()=>{
+function clearConnection(){
  creds=null;
  $("username").value="";
  $("password").value="";
- $("items").textContent="Conecte sua conta para carregar a lista.";
  $("video").pause();
  $("video").removeAttribute("src");
  $("video").load();
- showAds();
- status("Dados limpos deste aparelho.");
-};
+ records=[];
+ $("items").textContent="Conecte sua conta para carregar o catálogo.";
+ status("Conexão limpa.");
+}
 
-document.querySelectorAll(".tabs button").forEach(b=>{
- b.onclick=()=>{
-  if(!creds){
-   status("Conecte primeiro.");
-   return;
-  }
-  loadKind(b.dataset.kind);
- };
+function castTV(){
+ if(!window.castAvailable||!window.cast||!cast.framework){
+  status("Transmissão Chromecast indisponível neste navegador.");
+  return;
+ }
+
+ try{
+  cast.framework.CastContext.getInstance().setOptions({
+   receiverApplicationId:chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
+   autoJoinPolicy:chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED
+  });
+
+  cast.framework.CastContext.getInstance()
+  .requestSession()
+  .then(()=>{
+   castSession=cast.framework.CastContext.getInstance().getCurrentSession();
+   castCurrentMedia();
+  })
+  .catch(()=>status("Não foi possível conectar à TV."));
+
+ }catch(e){
+  status("Erro ao iniciar transmissão.");
+ }
+}
+
+function castCurrentMedia(){
+ if(!castSession||!currentItem)return;
+
+ let url=$("video").src;
+ if(!url)return status("Reproduza um conteúdo primeiro.");
+
+ let media=new chrome.cast.media.MediaInfo(
+  url,"video/mp4"
+ );
+
+ media.metadata=new chrome.cast.media.GenericMediaMetadata();
+ media.metadata.title=currentItem.name||"StreamPlay";
+
+ let request=new chrome.cast.media.LoadRequest(media);
+
+ castSession.loadMedia(request)
+ .then(()=>status("Conteúdo enviado para a TV."))
+ .catch(()=>status("A TV não aceitou este formato."));
+}
+
+$("video").addEventListener("play",()=>{
+ $("homeAds").hidden=true;
 });
-</script>
 
+$("video").addEventListener("pause",()=>{
+ $("homeAds").hidden=false;
+});
+
+$("video").addEventListener("ended",()=>{
+ $("homeAds").hidden=false;
+});
+
+let scrollTimer;
+
+window.addEventListener("scroll",()=>{
+ $("homeAds").hidden=true;
+ clearTimeout(scrollTimer);
+
+ scrollTimer=setTimeout(()=>{
+  if($("video").paused)$("homeAds").hidden=false;
+ },1800);
+});
+
+</script>
 </body>
 </html>
