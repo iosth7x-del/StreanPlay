@@ -1,104 +1,324 @@
+
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#071321"><title>StreamPlay</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071321">
+<title>StreamPlay</title>
 <style>
 :root{color-scheme:dark;--bg:#071321;--panel:#0e2032;--panel2:#132b40;--cyan:#00c9e8;--muted:#9db2c4}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#06101c,#0a1b2b);color:#f4f8fb;font:15px Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#06101c,#0a1b2b);color:#f4f8fb;font:15px Arial,sans-serif}
 header{padding:17px 20px;background:#081725;border-bottom:1px solid #18364c;display:flex;align-items:center;justify-content:space-between}
-.brand{font-size:24px;font-weight:800;letter-spacing:.4px}.brand span{color:var(--cyan)}main{max-width:1100px;margin:auto;padding:20px}
+.brand{font-size:24px;font-weight:800;letter-spacing:.4px}
+.brand span{color:var(--cyan)}
+main{max-width:1100px;margin:auto;padding:20px}
 .card{background:var(--panel);border:1px solid #1c3a50;border-radius:15px;padding:18px;margin-bottom:16px}
-h2{font-size:18px;margin:0 0 14px}label{display:block;color:var(--muted);font-size:13px;margin:10px 0 6px}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 6px}
 input{width:100%;padding:13px;border-radius:9px;border:1px solid #29485e;background:#071725;color:white;font-size:15px}
 button{border:0;border-radius:9px;padding:12px 16px;background:var(--cyan);color:#03131d;font-weight:700;font-size:14px;cursor:pointer}
-button.secondary{background:#203b50;color:#eaf5fb}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
-#status{color:#ffd27a;min-height:22px;margin-top:12px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
-.tabs button.active{background:#087f9c;color:white}.content{display:grid;grid-template-columns: minmax(180px,260px) 1fr;gap:14px}
-.list{max-height:420px;overflow:auto}.item{padding:12px;border-bottom:1px solid #20394c;cursor:pointer}.item:hover{background:#17344a}
+button.secondary{background:#203b50;color:#eaf5fb}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+#status{color:#ffd27a;min-height:22px;margin-top:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.tabs button.active{background:#087f9c;color:white}
+.content{display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:14px}
+.list{max-height:420px;overflow:auto}
+.item{padding:12px;border-bottom:1px solid #20394c;cursor:pointer}
+.item:hover{background:#17344a}
 video{width:100%;max-height:420px;background:#000;border-radius:12px;aspect-ratio:16/9}
-#playerTitle{color:var(--muted);margin:8px 0 12px}.small{font-size:12px;color:var(--muted);line-height:1.5}
-@media(max-width:650px){.row,.content{grid-template-columns:1fr}main{padding:12px}.list{max-height:240px}}
-</style></head>
+#playerTitle{color:var(--muted);margin:8px 0 12px}
+.small{font-size:12px;color:var(--muted);line-height:1.5}
+#homeAds{text-align:center;overflow:hidden}
+#homeAds .ad-label{font-size:11px;color:var(--muted);margin-bottom:8px}
+#homeAds .ad-content{display:flex;justify-content:center;align-items:center;min-height:50px}
+#homeAds[hidden]{display:none}
+@media(max-width:650px){
+.row,.content{grid-template-columns:1fr}
+main{padding:12px}
+.list{max-height:240px}
+}
+</style>
+</head>
 <body>
-<header><div class="brand">STREAM<span>PLAY</span></div><div class="small">Seu player IPTV</div></header>
+
+<header>
+<div class="brand">STREAM<span>PLAY</span></div>
+<div class="small">Seu player IPTV</div>
+</header>
+
 <main>
+
 <section class="card">
 <h2>Conectar ao IPTV</h2>
-<div class="row"><div><label>Servidor</label><input id="server" value="http://spacedns.online" autocomplete="url"></div>
-<div><label>Usuário</label><input id="username" autocomplete="username" placeholder="Seu usuário"></div></div>
-<label>Senha</label><input id="password" type="password" autocomplete="current-password" placeholder="Sua senha">
-<div class="actions"><button id="connect">Conectar</button><button class="secondary" id="disconnect">Limpar dados</button></div>
+
+<div class="row">
+<div>
+<label>Servidor</label>
+<input id="server" value="http://spacedns.online" autocomplete="url">
+</div>
+<div>
+<label>Usuário</label>
+<input id="username" autocomplete="username" placeholder="Seu usuário">
+</div>
+</div>
+
+<label>Senha</label>
+<input id="password" type="password" autocomplete="current-password" placeholder="Sua senha">
+
+<div class="actions">
+<button id="connect">Conectar</button>
+<button class="secondary" id="disconnect">Limpar dados</button>
+</div>
+
 <div id="status" role="status"></div>
+
 <p class="small">As credenciais são enviadas ao servidor StreamPlay para consultar o provedor configurado. Não compartilhe o endereço privado do seu player nem suas credenciais.</p>
 </section>
-<section class="card">
-<div class="tabs"><button class="active" data-kind="live">TV ao vivo</button><button class="secondary" data-kind="movie">Filmes</button><button class="secondary" data-kind="series">Séries</button></div>
-<div class="content"><div><h2 id="listHeading">Canais</h2><div id="items" class="list small">Conecte sua conta para carregar a lista.</div></div>
-<div><video id="video" controls playsinline></video><div id="playerTitle">Selecione um conteúdo para reproduzir.</div></div></div>
+
+<!-- ANÚNCIO VISÍVEL NA TELA INICIAL -->
+<section class="card" id="homeAds">
+<div class="ad-label">PUBLICIDADE</div>
+<div class="ad-content">
+<script>
+  atOptions = {
+    'key' : 'fa08f58745eb07d27edbcd78ce349263',
+    'format' : 'iframe',
+    'height' : 50,
+    'width' : 320,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://bancadeltempoidea.org/22/fa08f58745eb07d27edbcd78ce349263"></script>
+</div>
 </section>
+
+<section class="card">
+<div class="tabs">
+<button class="active" data-kind="live">TV ao vivo</button>
+<button class="secondary" data-kind="movie">Filmes</button>
+<button class="secondary" data-kind="series">Séries</button>
+</div>
+
+<div class="content">
+<div>
+<h2 id="listHeading">Canais</h2>
+<div id="items" class="list small">Conecte sua conta para carregar a lista.</div>
+</div>
+<div>
+<video id="video" controls playsinline></video>
+<div id="playerTitle">Selecione um conteúdo para reproduzir.</div>
+</div>
+</div>
+</section>
+
 </main>
+
 <script>
 const $=id=>document.getElementById(id);
 let creds=null, activeKind="live", records=[];
+
 const status=t=>$("status").textContent=t;
+
+function showAds(){
+ $("homeAds").hidden=false;
+}
+
+function hideAds(){
+ $("homeAds").hidden=true;
+}
+
+$("video").addEventListener("play",hideAds);
+$("video").addEventListener("pause",showAds);
+$("video").addEventListener("ended",showAds);
+
 async function api(params={}){
- const r=await fetch("/api/xtream",{method:"POST",headers:{"Content-Type":"application/json"},
- body:JSON.stringify({...creds,endpoint:"player_api.php",params})});
- const text=await r.text(); let data;
- try{data=JSON.parse(text)}catch{throw new Error("Resposta inesperada do servidor IPTV.")}
+ const r=await fetch("/api/xtream",{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({...creds,endpoint:"player_api.php",params})
+ });
+
+ const text=await r.text();
+ let data;
+
+ try{
+  data=JSON.parse(text);
+ }catch{
+  throw new Error("Resposta inesperada do servidor IPTV.");
+ }
+
  if(!r.ok)throw new Error(data.error||"Falha ao consultar o servidor.");
  return data;
 }
-function labelFor(kind){return kind==="live"?"Canais":kind==="movie"?"Filmes":"Séries"}
+
+function labelFor(kind){
+ return kind==="live"?"Canais":kind==="movie"?"Filmes":"Séries";
+}
+
 async function loadKind(kind){
- activeKind=kind; $("listHeading").textContent=labelFor(kind); $("items").textContent="Carregando...";
- document.querySelectorAll(".tabs button").forEach(b=>{b.classList.toggle("active",b.dataset.kind===kind);b.classList.toggle("secondary",b.dataset.kind!==kind)});
+ activeKind=kind;
+ $("listHeading").textContent=labelFor(kind);
+ $("items").textContent="Carregando...";
+
+ document.querySelectorAll(".tabs button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.kind===kind);
+  b.classList.toggle("secondary",b.dataset.kind!==kind);
+ });
+
  try{
-  const categories=await api({action:kind==="live"?"get_live_categories":kind==="movie"?"get_vod_categories":"get_series_categories"});
-  const categoryIds=Array.isArray(categories)?categories.map(x=>x.category_id).filter(Boolean):[];
+  const categories=await api({
+   action:kind==="live"?"get_live_categories":
+   kind==="movie"?"get_vod_categories":"get_series_categories"
+  });
+
+  const categoryIds=Array.isArray(categories)
+   ?categories.map(x=>x.category_id).filter(Boolean):[];
+
   let all=[];
+
   for(const id of categoryIds){
-   const part=await api({action:kind==="live"?"get_live_streams":kind==="movie"?"get_vod_streams":"get_series",category_id:id});
+   const part=await api({
+    action:kind==="live"?"get_live_streams":
+    kind==="movie"?"get_vod_streams":"get_series",
+    category_id:id
+   });
+
    if(Array.isArray(part))all.push(...part);
   }
-  if(!all.length) all=await api({action:kind==="live"?"get_live_streams":kind==="movie"?"get_vod_streams":"get_series"});
+
+  if(!all.length){
+   all=await api({
+    action:kind==="live"?"get_live_streams":
+    kind==="movie"?"get_vod_streams":"get_series"
+   });
+  }
+
   records=Array.isArray(all)?all:[];
   renderItems();
- }catch(e){$("items").textContent=e.message;status("Não foi possível carregar a lista.");}
+
+ }catch(e){
+  $("items").textContent=e.message;
+  status("Não foi possível carregar a lista.");
+ }
 }
+
 function renderItems(){
- const box=$("items");box.innerHTML="";
- if(!records.length){box.textContent="Nenhum conteúdo retornado pelo provedor.";return}
+ const box=$("items");
+ box.innerHTML="";
+
+ if(!records.length){
+  box.textContent="Nenhum conteúdo retornado pelo provedor.";
+  return;
+ }
+
  records.forEach(item=>{
-  const name=item.name||"Sem nome", el=document.createElement("div");el.className="item";el.textContent=name;
-  el.onclick=()=>play(item);box.appendChild(el);
+  const name=item.name||"Sem nome";
+  const el=document.createElement("div");
+  el.className="item";
+  el.textContent=name;
+  el.onclick=()=>play(item);
+  box.appendChild(el);
  });
+
  status(records.length+" itens carregados.");
 }
+
 function play(item){
  let id=item.stream_id||item.series_id||item.id;
- if(!id){status("Não foi possível identificar este conteúdo.");return}
- let ext=activeKind==="live"?"ts":activeKind==="movie"?(item.container_extension||"mp4"):"mp4";
- if(activeKind==="series"){status("Abra os episódios de séries no catálogo do provedor; esta versão inicial lista as séries.");return}
+
+ if(!id){
+  status("Não foi possível identificar este conteúdo.");
+  return;
+ }
+
+ let ext=activeKind==="live"?"ts":
+ activeKind==="movie"?(item.container_extension||"mp4"):"mp4";
+
+ if(activeKind==="series"){
+  status("Abra os episódios de séries no catálogo do provedor; esta versão inicial lista as séries.");
+  return;
+ }
+
  const base=$("server").value.trim().replace(/\/+$/,"");
- const url=base+"/"+(activeKind==="live"?"live":"movie")+"/"+encodeURIComponent(creds.username)+"/"+encodeURIComponent(creds.password)+"/"+encodeURIComponent(id)+"."+ext;
- $("video").src=url;$("playerTitle").textContent=item.name||"Reproduzindo";$("video").play().catch(()=>status("Toque em reproduzir. Se não iniciar, o formato pode não ser compatível com o navegador."));
+
+ const url=base+"/"+(activeKind==="live"?"live":"movie")+
+ "/"+encodeURIComponent(creds.username)+
+ "/"+encodeURIComponent(creds.password)+
+ "/"+encodeURIComponent(id)+"."+ext;
+
+ $("video").src=url;
+ $("playerTitle").textContent=item.name||"Reproduzindo";
+
+ $("video").play().catch(()=>{
+  status("Toque em reproduzir. Se não iniciar, o formato pode não ser compatível com o navegador.");
+ });
 }
+
 $("connect").onclick=async()=>{
  const server=$("server").value.trim().replace(/\/+$/,"");
- if(server!=="http://spacedns.online"&&server!=="https://spacedns.online"){status("Este servidor ainda está configurado para spacedns.online.");return}
- creds={username:$("username").value.trim(),password:$("password").value};
- if(!creds.username||!creds.password){status("Informe usuário e senha.");return}
+
+ if(server!=="http://spacedns.online"&&server!=="https://spacedns.online"){
+  status("Este servidor ainda está configurado para spacedns.online.");
+  return;
+ }
+
+ creds={
+  username:$("username").value.trim(),
+  password:$("password").value
+ };
+
+ if(!creds.username||!creds.password){
+  status("Informe usuário e senha.");
+  return;
+ }
+
  status("Conectando...");
+
  try{
   const info=await api({});
-  if(info.user_info&&info.user_info.auth===0)throw new Error("Usuário ou senha recusados pelo provedor.");
-  if(info.user_info&&info.user_info.status==="Disabled")throw new Error("Conta desativada pelo provedor.");
+
+  if(info.user_info&&info.user_info.auth===0)
+   throw new Error("Usuário ou senha recusados pelo provedor.");
+
+  if(info.user_info&&info.user_info.status==="Disabled")
+   throw new Error("Conta desativada pelo provedor.");
+
   status("Conectado! Carregando canais...");
   await loadKind("live");
- }catch(e){status(e.message);creds=null;}
+
+ }catch(e){
+  status(e.message);
+  creds=null;
+ }
 };
-$("disconnect").onclick=()=>{creds=null;$("username").value="";$("password").value="";$("items").textContent="Conecte sua conta para carregar a lista.";$("video").removeAttribute("src");$("video").load();status("Dados limpos deste aparelho.")};
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{if(!creds){status("Conecte primeiro.");return}loadKind(b.dataset.kind)});
-</script></body></html>
+
+$("disconnect").onclick=()=>{
+ creds=null;
+ $("username").value="";
+ $("password").value="";
+ $("items").textContent="Conecte sua conta para carregar a lista.";
+ $("video").pause();
+ $("video").removeAttribute("src");
+ $("video").load();
+ showAds();
+ status("Dados limpos deste aparelho.");
+};
+
+document.querySelectorAll(".tabs button").forEach(b=>{
+ b.onclick=()=>{
+  if(!creds){
+   status("Conecte primeiro.");
+   return;
+  }
+  loadKind(b.dataset.kind);
+ };
+});
+</script>
+
+</body>
+ </html>
+ 
