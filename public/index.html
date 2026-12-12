@@ -405,7 +405,7 @@ function renderCards(type,targetId,searchId,catId,limit=PAGE_SIZE){
     b.append(imageNode(x.logo,'noimg'));
     const t=document.createElement('strong');t.textContent=x.name;
     b.append(t);
-    b.onclick=()=>type==='series'?showSeries(x):showMediaDetail(x,type);
+    b.onclick=()=>type==='series'?showSeries(x):playItem(x,type);
     frag.append(b);
   });
   if(arr.length>limit){
@@ -428,22 +428,11 @@ $('movieCats').addEventListener('change',()=>renderCards('movies','movieList','m
 $('seriesSearch').addEventListener('input',debounce(()=>renderCards('series','seriesList','seriesSearch','seriesCats')));
 $('seriesCats').addEventListener('change',()=>renderCards('series','seriesList','seriesSearch','seriesCats'));
 
-function showMediaDetail(x,type){
-  const d=$(type==='movies'?'movieDetail':'seriesDetail');
-  d.className='detail show';d.innerHTML='';
-  const h=document.createElement('h3');h.textContent=x.name;
-  const p=document.createElement('p');p.textContent='Categoria: '+(x.group||'Sem categoria');
-  const b=document.createElement('button');b.className='primary';b.textContent='▶ Reproduzir';
-  b.onclick=()=>playItem(x,type);
-  d.append(h,p,b);
-  d.scrollIntoView({behavior:'smooth',block:'nearest'});
-}
-
 async function showSeries(x){
   currentSeries=x;
   const d=$('seriesDetail');d.className='detail show';
   d.innerHTML='<div class="loading">Buscando temporadas e episódios...</div>';
-  d.scrollIntoView({behavior:'smooth',block:'nearest'});
+  d.scrollIntoView({behavior:'smooth',block:'center'});
   if(active.type!=='Xtream Codes'){
     d.innerHTML='';
     const h=document.createElement('h3');h.textContent=x.name;
@@ -503,8 +492,19 @@ function playItem(x,type){
     video.play().catch(()=>msgPlayer('Toque em reproduzir no player. Se não iniciar, o formato pode não ser compatível com este navegador.'));
   }
   $('nowPlaying').textContent='▶ '+x.name;
-  $('liveDetail').className='detail';
-  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+  const ld=$('liveDetail');
+  ld.innerHTML='';
+  if(type==='movies'||type==='series'){
+    ld.className='detail show';
+    const back=document.createElement('button');
+    back.className='secondary';
+    back.textContent=type==='movies'?'← Voltar para Filmes':'← Voltar para Séries';
+    back.onclick=()=>switchTab(type);
+    ld.append(back);
+  }else{
+    ld.className='detail';
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 
 function msgPlayer(t){$('nowPlaying').textContent=t}
@@ -515,6 +515,7 @@ function stopPlayer(){
   if(v)v.pause();
   $('playerBox').innerHTML='<div class="playerplaceholder"><b>StreamPlay+ Player</b>Selecione um canal para começar a assistir.</div>';
   $('nowPlaying').textContent='Nenhum canal selecionado';
+  $('liveDetail').className='detail';
 }
 
 $('fullscreenBtn').onclick=()=>{
