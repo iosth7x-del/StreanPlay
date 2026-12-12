@@ -1,200 +1,230 @@
-html
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090611">
-<title>StreamPlay+</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08051b">
+<title>StreamPlay+ | Playlists</title>
 <style>
-:root{--bg:#090611;--card:#171023;--line:#342344;--purple:#9146ed;--pink:#d64cff;--text:#fff;--muted:#aaa0b9}
+:root{
+  --bg:#050511;--panel:rgba(15,13,43,.78);--panel2:rgba(20,18,57,.88);
+  --line:rgba(137,92,255,.42);--purple:#8b35ff;--magenta:#e12bff;
+  --blue:#19baff;--text:#f7f3ff;--muted:#aaa3c8;--good:#43e6b1;
+  --shadow:0 0 22px rgba(130,45,255,.20),inset 0 0 24px rgba(34,93,255,.06);
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif;padding-bottom:75px}
-header{position:sticky;top:0;background:#100a1b;padding:16px;border-bottom:1px solid var(--line);z-index:2}
-.brand{font-size:22px;font-weight:bold}.brand span{color:var(--pink)}
-main{max-width:800px;margin:auto;padding:15px}
-.page{display:none}.page.active{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;margin:12px 0}
-.hero{background:linear-gradient(130deg,#35105e,#171026 70%,#09263b);padding:22px;border-radius:16px}
-h1{font-size:25px;margin:0 0 8px}h2{font-size:18px;margin:0 0 14px}
-p,.muted{color:var(--muted);line-height:1.5}
-button,input{font:inherit}
-button{border:0;border-radius:9px;padding:11px 14px;cursor:pointer;color:white;background:#30223f}
-button.primary{background:var(--purple);font-weight:bold}
-input{width:100%;padding:12px;border-radius:9px;border:1px solid #45315b;background:#0b0812;color:white;margin:8px 0}
-.item{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line)}
-.item:last-child{border:0}.name{flex:1;overflow-wrap:anywhere}
-.star{background:none;color:#ffd45c;font-size:20px;padding:5px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#100a1b;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 2px}
-nav button{background:none;color:#aaa0b9;padding:7px 4px;font-size:11px}
-nav button.active{color:#dda1ff}
-nav span{display:block;font-size:19px;margin-bottom:3px}
-video{width:100%;background:#000;border-radius:10px}
-.status{color:#d5a0ff;font-size:13px;min-height:18px}
-@media(min-width:600px){nav{left:50%;transform:translateX(-50%);width:min(800px,100%);border-radius:14px 14px 0 0}}
+body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+ background:radial-gradient(ellipse at 80% 12%,rgba(107,29,180,.24),transparent 34%),
+ radial-gradient(ellipse at 12% 85%,rgba(0,113,255,.16),transparent 36%),
+ linear-gradient(145deg,#03030d,#08051b 52%,#050817);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.32;
+ background-image:radial-gradient(1px 1px at 10% 20%,#fff 98%,transparent),radial-gradient(1px 1px at 70% 30%,#b7a0ff 98%,transparent),radial-gradient(2px 2px at 40% 80%,#fff 98%,transparent),radial-gradient(1px 1px at 90% 75%,#70caff 98%,transparent);
+ background-size:190px 170px,230px 210px,270px 230px,310px 260px}
+.wrap{width:min(1120px,calc(100% - 32px));margin:auto;position:relative;padding:28px 0 44px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:34px}
+.brand{display:flex;align-items:center;gap:13px;font-size:clamp(25px,4vw,38px);font-weight:850;letter-spacing:-1.5px}
+.logo{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;color:white;
+ background:linear-gradient(140deg,var(--blue),var(--purple) 55%,var(--magenta));box-shadow:0 0 22px #8b35ff80}
+.brand span{background:linear-gradient(90deg,#fff 48%,#cf73ff 78%,#9b55ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.status{border:1px solid var(--line);border-radius:999px;padding:10px 15px;color:#c9b9ff;font-size:13px;background:#120d2b99}
+.status i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--good);margin-right:8px;box-shadow:0 0 10px var(--good)}
+.hero{text-align:center;margin:0 auto 26px;max-width:720px}
+.eyebrow{color:#c48cff;text-transform:uppercase;letter-spacing:3px;font-size:11px;font-weight:750}
+h1{font-size:clamp(27px,5vw,43px);margin:9px 0 8px;letter-spacing:-1.4px}
+h1 b{background:linear-gradient(90deg,#a9eaff,#b16bff,#f17bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:15px;line-height:1.6;margin:0}
+.shell{max-width:780px;margin:auto;padding:1px;border-radius:25px;background:linear-gradient(125deg,#b83bff,#315dff 48%,#e22bff);
+ box-shadow:0 0 32px #742cff42,0 0 70px #174bff20}
+.panel{border-radius:24px;padding:clamp(19px,4vw,34px);background:linear-gradient(145deg,rgba(13,11,37,.97),rgba(7,10,29,.97));}
+.label{display:block;font-size:12px;color:#c8bce9;font-weight:700;margin:0 0 11px;letter-spacing:.4px}
+.options{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:25px}
+.option{min-height:76px;border:1px solid #49347d;background:linear-gradient(145deg,#171238,#0c102a);border-radius:15px;color:#c9c0e5;cursor:pointer;padding:12px 8px;font:inherit;transition:.2s}
+.option .ico{font-size:21px;display:block;margin-bottom:6px}
+.option strong{font-size:12px}
+.option.active{color:white;border-color:#b45aff;background:linear-gradient(145deg,#432078,#17265a);box-shadow:0 0 16px #a238ff88,inset 0 0 18px #7d37ff33}
+.option:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid #55caff;outline-offset:3px}
+.fields{display:grid;gap:14px}
+.field{display:grid;gap:7px}
+.field label{font-size:12px;color:#c8bce9;font-weight:700}
+input{width:100%;border:1px solid #493b79;background:rgba(5,8,25,.82);border-radius:12px;padding:14px 15px;color:white;font:inherit;font-size:14px;outline:none;transition:.2s}
+input::placeholder{color:#77718f}
+input:focus{border-color:#9e58ff;box-shadow:0 0 0 3px #873dff22,0 0 17px #7f35ff2e}
+.hint{color:#8f88ac;font-size:11px;line-height:1.5}
+.actions{display:flex;gap:11px;margin-top:22px}
+.primary,.secondary{border:0;border-radius:13px;padding:14px 20px;font:inherit;font-weight:800;cursor:pointer;transition:.2s}
+.primary{flex:1;color:white;background:linear-gradient(100deg,#6235ff,#a22dff 55%,#e02be9);box-shadow:0 0 20px #8c35ff66}
+.primary:hover{filter:brightness(1.13);transform:translateY(-1px)}
+.secondary{color:#d8ccff;border:1px solid #59428e;background:#171333}
+.notice{display:none;margin-top:15px;padding:12px 14px;border-radius:11px;font-size:13px;line-height:1.5}
+.notice.show{display:block}.notice.ok{background:#0b302b;border:1px solid #1b9f7c;color:#a6ffe1}.notice.err{background:#351326;border:1px solid #b34483;color:#ffd1e9}
+.saved{max-width:780px;margin:22px auto 0}
+.saved-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.saved-head h2{font-size:16px;margin:0}.count{font-size:12px;color:#bca7ff}
+.playlist{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;margin-top:9px;border:1px solid #40336b;border-radius:14px;background:#100e2bba}
+.playlist strong{display:block;font-size:14px}.playlist small{display:block;color:#9991b8;margin-top:4px;word-break:break-all}
+.p-actions{display:flex;gap:7px;flex-shrink:0}
+.p-actions button{border:1px solid #58418b;border-radius:9px;padding:8px 10px;background:#1b1640;color:#e7dcff;cursor:pointer}
+.p-actions .del{color:#ffb5d4;border-color:#854365}
+.empty{color:#827b9e;font-size:13px;padding:16px;border:1px dashed #3d3264;border-radius:13px;text-align:center}
+.footer{text-align:center;color:#77718f;font-size:11px;margin-top:28px}
+@media(max-width:620px){.wrap{padding-top:18px}.top{margin-bottom:25px}.status{font-size:11px;padding:8px 10px}.options{grid-template-columns:repeat(2,1fr)}.option{min-height:68px}.actions{flex-direction:column}.playlist{align-items:flex-start;flex-direction:column}.p-actions{width:100%}.p-actions button{flex:1}}
+@media(min-width:900px){.wrap{padding-top:38px}.panel{padding:36px 42px}}
 </style>
 </head>
 <body>
-<header><div class="brand">STREAM<span>PLAY+</span></div></header>
+<main class="wrap">
+  <header class="top">
+    <div class="brand"><div class="logo">▶</div><span>StreamPlay+</span></div>
+    <div class="status"><i></i> CENTRAL DE PLAYLISTS</div>
+  </header>
 
-<main>
-  <section class="page active" id="home">
-    <div class="hero">
-      <h1>Seu entretenimento.<br>Do seu jeito.</h1>
-      <p>TV, filmes e séries em um só lugar.</p>
-      <button class="primary" onclick="go('tv')">Explorar conteúdos</button>
-    </div>
-    <div class="card">
-      <h2>Comece por aqui</h2>
-      <p>Importe uma playlist M3U em Configurações para organizar seus conteúdos.</p>
-      <button onclick="go('settings')">Abrir configurações</button>
-    </div>
+  <section class="hero">
+    <div class="eyebrow">Sua experiência começa aqui</div>
+    <h1>Adicionar <b>playlist</b></h1>
+    <p class="sub">Escolha um formato de conexão e informe os dados da sua lista.</p>
   </section>
 
-  <section class="page" id="tv">
-    <h2>TV ao vivo</h2>
-    <input id="search-tv" placeholder="Buscar canais..." oninput="render('tv')">
-    <div class="card" id="list-tv"></div>
-  </section>
+  <section class="shell" aria-label="Adicionar playlist">
+    <div class="panel">
+      <span class="label">1. SELECIONE O TIPO DE PLAYLIST</span>
+      <div class="options" role="group" aria-label="Tipo de playlist">
+        <button class="option active" type="button" data-mode="xtream" aria-pressed="true"><span class="ico">▤</span><strong>Xtream Codes</strong></button>
+        <button class="option" type="button" data-mode="m3u" aria-pressed="false"><span class="ico">↗</span><strong>URL M3U</strong></button>
+        <button class="option" type="button" data-mode="m3u8" aria-pressed="false"><span class="ico">⌁</span><strong>URL M3U8</strong></button>
+        <button class="option" type="button" data-mode="file" aria-pressed="false"><span class="ico">⇧</span><strong>Arquivo</strong></button>
+      </div>
 
-  <section class="page" id="movies">
-    <h2>Filmes</h2>
-    <input id="search-movies" placeholder="Buscar filmes..." oninput="render('movies')">
-    <div class="card" id="list-movies"></div>
-  </section>
-
-  <section class="page" id="series">
-    <h2>Séries</h2>
-    <input id="search-series" placeholder="Buscar séries..." oninput="render('series')">
-    <div class="card" id="list-series"></div>
-  </section>
-
-  <section class="page" id="favorites">
-    <h2>Favoritos</h2>
-    <div class="card" id="list-favorites"></div>
-  </section>
-
-  <section class="page" id="player">
-    <h2 id="playing-title">Reprodutor</h2>
-    <div class="card"><video id="video" controls playsinline></video></div>
-    <button onclick="go(previousPage)">← Voltar</button>
-  </section>
-
-  <section class="page" id="settings">
-    <h2>Configurações</h2>
-    <div class="card">
-      <h2>Importar playlist</h2>
-      <p>Selecione um arquivo M3U ou M3U8 do seu dispositivo.</p>
-      <input type="file" id="file" accept=".m3u,.m3u8">
-      <button class="primary" onclick="importFile()">Importar arquivo</button>
-      <div class="status" id="status"></div>
-    </div>
-    <div class="card">
-      <h2>Sobre</h2>
-      <p>StreamPlay+ é um reprodutor. Use apenas playlists e serviços aos quais você tenha autorização de acesso.</p>
+      <form id="playlistForm" novalidate>
+        <span class="label">2. DADOS DA CONEXÃO</span>
+        <div class="fields" id="fields"></div>
+        <div class="actions">
+          <button class="primary" type="submit" id="submitBtn">＋ ADICIONAR PLAYLIST</button>
+          <button class="secondary" type="reset" id="clearBtn">Limpar campos</button>
+        </div>
+        <div id="notice" class="notice" role="status" aria-live="polite"></div>
+      </form>
     </div>
   </section>
+
+  <section class="saved">
+    <div class="saved-head"><h2>Suas playlists</h2><span class="count" id="count">0 salvas</span></div>
+    <div id="playlistList"><div class="empty">Nenhuma playlist adicionada ainda.</div></div>
+  </section>
+  <div class="footer">STREAMPLAY+ · Interface inicial · Seus dados ficam salvos neste dispositivo.</div>
 </main>
 
-<nav>
-  <button class="active" data-page="home" onclick="go('home')"><span>⌂</span>Início</button>
-  <button data-page="tv" onclick="go('tv')"><span>▣</span>TV</button>
-  <button data-page="movies" onclick="go('movies')"><span>🎬</span>Filmes</button>
-  <button data-page="series" onclick="go('series')"><span>▤</span>Séries</button>
-  <button data-page="favorites" onclick="go('favorites')"><span>☆</span>Favoritos</button>
-  <button data-page="settings" onclick="go('settings')"><span>⚙</span>Ajustes</button>
-</nav>
-
 <script>
-const content={tv:[],movies:[],series:[]};
-const favorites=new Set(JSON.parse(localStorage.getItem("sp_favorites")||"[]"));
-let previousPage="home", currentItem=null;
+(() => {
+  const fields = document.getElementById('fields');
+  const form = document.getElementById('playlistForm');
+  const notice = document.getElementById('notice');
+  const list = document.getElementById('playlistList');
+  const count = document.getElementById('count');
+  let mode = 'xtream';
+  let selectedFile = null;
+  let playlists = [];
+  try { playlists = JSON.parse(localStorage.getItem('streamplay_playlists') || '[]'); } catch { playlists = []; }
 
-function go(page){
-  if(page==="player") previousPage=document.querySelector(".page.active").id;
-  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===page));
-  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
-  if(page==="favorites") renderFavorites();
-  window.scrollTo(0,0);
-}
+  const templates = {
+    xtream: `
+      <div class="field"><label for="name">Nome da playlist</label><input id="name" name="name" placeholder="Ex.: Minha TV" autocomplete="off"></div>
+      <div class="field"><label for="server">URL do servidor</label><input id="server" name="server" type="url" placeholder="http://servidor:porta" required></div>
+      <div class="field"><label for="username">Usuário</label><input id="username" name="username" placeholder="Seu usuário" autocomplete="username" required></div>
+      <div class="field"><label for="password">Senha</label><input id="password" name="password" type="password" placeholder="Sua senha" autocomplete="current-password" required></div>
+      <div class="hint">Informe os dados fornecidos pelo seu serviço de IPTV.</div>`,
+    m3u: `
+      <div class="field"><label for="name">Nome da playlist</label><input id="name" name="name" placeholder="Ex.: Minha lista M3U"></div>
+      <div class="field"><label for="url">Endereço da playlist M3U</label><input id="url" name="url" type="url" placeholder="https://exemplo.com/lista.m3u" required></div>
+      <div class="hint">Cole o endereço completo da sua playlist.</div>`,
+    m3u8: `
+      <div class="field"><label for="name">Nome da playlist</label><input id="name" name="name" placeholder="Ex.: Minha lista M3U8"></div>
+      <div class="field"><label for="url">Endereço da playlist M3U8</label><input id="url" name="url" type="url" placeholder="https://exemplo.com/lista.m3u8" required></div>
+      <div class="hint">Cole o endereço completo da sua playlist.</div>`,
+    file: `
+      <div class="field"><label for="name">Nome da playlist</label><input id="name" name="name" placeholder="Ex.: Playlist do celular"></div>
+      <div class="field"><label for="file">Selecionar arquivo M3U ou M3U8</label><input id="file" name="file" type="file" accept=".m3u,.m3u8,audio/x-mpegurl,application/vnd.apple.mpegurl" required></div>
+      <div class="hint">Selecione um arquivo salvo no celular ou computador. O conteúdo será lido localmente.</div>`
+  };
 
-function parsePlaylist(text){
-  const lines=text.split(/\r?\n/);
-  const items=[];let entry=null;
-  for(const raw of lines){
-    const line=raw.trim();
-    if(line.startsWith("#EXTINF")){
-      const name=line.split(",").pop().trim()||"Sem nome";
-      const group=(line.match(/group-title="([^"]*)"/i)||[])[1]||"";
-      entry={name,group};
-    }else if(line&&!line.startsWith("#")&&entry){
-      entry.url=line;
-      const type=(entry.group+" "+entry.name+" "+line).toLowerCase();
-      if(/série|serie|series|epis[oó]dio|temporada/.test(type)) content.series.push(entry);
-      else if(/filme|movie|cinema|vod/.test(type)||/\.(mp4|mkv|avi)(\?|$)/i.test(line)) content.movies.push(entry);
-      else content.tv.push(entry);
-      entry=null;
-    }
+  function renderForm() {
+    fields.innerHTML = templates[mode];
+    selectedFile = null;
+    const fileInput = document.getElementById('file');
+    if (fileInput) fileInput.addEventListener('change', () => selectedFile = fileInput.files[0] || null);
+    notice.className = 'notice'; notice.textContent = '';
   }
-}
+  document.querySelectorAll('.option').forEach(btn => btn.addEventListener('click', () => {
+    mode = btn.dataset.mode;
+    document.querySelectorAll('.option').forEach(b => {
+      const active = b === btn;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    renderForm();
+  }));
 
-function importFile(){
-  const file=document.getElementById("file").files[0];
-  const status=document.getElementById("status");
-  if(!file){status.textContent="Selecione um arquivo primeiro.";return}
-  const reader=new FileReader();
-  reader.onload=()=>{
-    content.tv=[];content.movies=[];content.series=[];
-    parsePlaylist(String(reader.result||""));
-    renderAll();
-    status.textContent=`Playlist importada: ${content.tv.length+content.movies.length+content.series.length} itens.`;
-  };
-  reader.onerror=()=>status.textContent="Não foi possível ler o arquivo.";
-  reader.readAsText(file);
-}
+  function message(text, kind='ok') { notice.textContent = text; notice.className = 'notice show ' + kind; }
+  function persist() {
+    try { localStorage.setItem('streamplay_playlists', JSON.stringify(playlists)); }
+    catch { message('Não foi possível salvar neste dispositivo. Verifique o espaço disponível do navegador.', 'err'); }
+    renderList();
+  }
+  function renderList() {
+    count.textContent = `${playlists.length} ${playlists.length === 1 ? 'salva' : 'salvas'}`;
+    if (!playlists.length) { list.innerHTML = '<div class="empty">Nenhuma playlist adicionada ainda.</div>'; return; }
+    list.innerHTML = '';
+    playlists.forEach((p, i) => {
+      const row = document.createElement('div'); row.className = 'playlist';
+      const info = document.createElement('div');
+      const title = document.createElement('strong'); title.textContent = p.name;
+      const meta = document.createElement('small'); meta.textContent = p.type + (p.detail ? ' · ' + p.detail : '');
+      info.append(title, meta);
+      const actions = document.createElement('div'); actions.className = 'p-actions';
+      const use = document.createElement('button'); use.textContent = 'Selecionar'; use.type = 'button';
+      use.addEventListener('click', () => message(`Playlist "${p.name}" selecionada. A integração do player será feita na próxima etapa.`, 'ok'));
+      const del = document.createElement('button'); del.textContent = 'Excluir'; del.type = 'button'; del.className = 'del';
+      del.addEventListener('click', () => { playlists.splice(i,1); persist(); });
+      actions.append(use,del); row.append(info,actions); list.append(row);
+    });
+  }
 
-function render(type){
-  const search=document.getElementById("search-"+type)?.value.toLowerCase()||"";
-  const box=document.getElementById("list-"+type);
-  const items=content[type].filter(x=>x.name.toLowerCase().includes(search));
-  box.innerHTML="";
-  if(!items.length){box.innerHTML='<p class="muted">Nenhum conteúdo encontrado.</p>';return}
-  items.forEach(item=>box.appendChild(makeRow(item)));
-}
+  form.addEventListener('reset', () => setTimeout(() => { selectedFile = null; notice.className = 'notice'; }, 0));
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const name = (data.get('name') || '').trim();
+    const item = { id: Date.now(), name: name || `Playlist ${playlists.length + 1}`, type: '', detail: '' };
 
-function makeRow(item){
-  const row=document.createElement("div");row.className="item";
-  const name=document.createElement("div");name.className="name";
-  name.textContent=item.name+(item.group?" — "+item.group:"");
-  name.onclick=()=>play(item);
-  const star=document.createElement("button");star.className="star";
-  star.textContent=favorites.has(item.url)?"★":"☆";
-  star.onclick=()=>{
-    favorites.has(item.url)?favorites.delete(item.url):favorites.add(item.url);
-    localStorage.setItem("sp_favorites",JSON.stringify([...favorites]));
-    star.textContent=favorites.has(item.url)?"★":"☆";
-  };
-  row.append(name,star);return row;
-}
+    if (mode === 'xtream') {
+      const server = (data.get('server') || '').trim();
+      const username = (data.get('username') || '').trim();
+      const password = (data.get('password') || '').trim();
+      if (!server || !username || !password) return message('Preencha o servidor, o usuário e a senha.', 'err');
+      try { new URL(server); } catch { return message('Informe uma URL de servidor válida, incluindo http:// ou https://.', 'err'); }
+      item.type = 'Xtream Codes'; item.detail = username; item.server = server; item.username = username; item.password = password;
+    } else if (mode === 'm3u' || mode === 'm3u8') {
+      const url = (data.get('url') || '').trim();
+      if (!url) return message('Informe o endereço da playlist.', 'err');
+      try { new URL(url); } catch { return message('Informe uma URL válida, incluindo http:// ou https://.', 'err'); }
+      item.type = mode.toUpperCase(); item.detail = url; item.url = url;
+    } else {
+      const file = selectedFile;
+      if (!file) return message('Selecione um arquivo M3U ou M3U8.', 'err');
+      if (!/\.(m3u8?|M3U8?)$/i.test(file.name)) return message('Escolha um arquivo com extensão .m3u ou .m3u8.', 'err');
+      const content = await file.text();
+      if (!content.trim()) return message('O arquivo está vazio.', 'err');
+      if (!content.trimStart().startsWith('#EXTM3U')) return message('O arquivo não parece ser uma playlist M3U válida.', 'err');
+      item.type = 'Arquivo ' + (file.name.toLowerCase().endsWith('.m3u8') ? 'M3U8' : 'M3U');
+      item.detail = file.name; item.fileName = file.name; item.content = content;
+    }
+    playlists.unshift(item);
+    persist();
+    form.reset(); renderForm();
+    message('Playlist adicionada e salva neste dispositivo. A reprodução será conectada na próxima etapa.', 'ok');
+  });
 
-function renderFavorites(){
-  const box=document.getElementById("list-favorites");box.innerHTML="";
-  const items=[...content.tv,...content.movies,...content.series].filter(x=>favorites.has(x.url));
-  if(!items.length){box.innerHTML='<p class="muted">Seus favoritos aparecerão aqui.</p>';return}
-  items.forEach(item=>box.appendChild(makeRow(item)));
-}
-
-function renderAll(){["tv","movies","series"].forEach(render);renderFavorites()}
-
-function play(item){
-  if(!item.url)return;
-  currentItem=item;
-  document.getElementById("playing-title").textContent=item.name;
-  const video=document.getElementById("video");
-  video.src=item.url;video.load();
-  go("player");
-  video.play().catch(()=>{});
-}
+  renderForm(); renderList();
+})();
 </script>
 </body>
 </html>
