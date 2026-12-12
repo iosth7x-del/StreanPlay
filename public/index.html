@@ -1,168 +1,81 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090611">
-<title>StreamPlay</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071321"><title>StreamPlay</title>
 <style>
-:root{--bg:#090611;--panel:#151020;--panel2:#211633;--purple:#9238ed;--pink:#c34cff;--text:#fff;--muted:#aaa0b9;--line:#30213e}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif;padding-bottom:90px}
-button,input,select{font:inherit}button{cursor:pointer;border:0}header{height:65px;padding:0 17px;background:#100a1b;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20}
-.brand{font-size:24px;font-weight:900}.brand span{color:var(--pink)}.iconbtn{background:var(--panel2);color:white;padding:10px;border-radius:10px}
-main{max-width:1100px;margin:auto;padding:15px}.page{display:none}.page.active{display:block}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:15px}
-h2{font-size:18px;margin:0 0 14px}h3{font-size:15px;margin:0 0 10px}p{color:var(--muted);line-height:1.5}
-label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}
-input,select{width:100%;padding:13px;border-radius:9px;border:1px solid #45315b;background:#0b0812;color:white}
-button.primary{background:var(--purple);color:white;padding:12px 16px;border-radius:9px;font-weight:bold}
-button.secondary{background:#30223f;color:white;padding:12px 15px;border-radius:9px}
-button:disabled{opacity:.5}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
-.hero{background:linear-gradient(130deg,#35105e,#171026 65%,#09263b);border:1px solid #63358a;border-radius:18px;padding:23px;margin-bottom:16px}
-.hero h1{font-size:27px;margin:0 0 9px}.hero p{margin:0 0 15px}.hero strong{color:#e2b7ff}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#211633;padding:13px;border-radius:11px;text-align:center}
-.stat b{display:block;font-size:20px;color:#d59bff}.stat span{font-size:11px;color:var(--muted)}
-.section-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 12px}.section-head h2{margin:0}
-.search{margin-bottom:13px}.list{max-height:65vh;overflow:auto}.item{display:flex;align-items:center;gap:11px;padding:12px;border-bottom:1px solid var(--line);cursor:pointer;min-height:54px}
-.item:hover,.item.selected{background:#302044}.item-icon{width:39px;height:39px;flex-shrink:0;border-radius:9px;background:#2d1942;display:grid;place-items:center;color:#d8a8ff;font-weight:bold;overflow:hidden}
-.item-icon img{width:100%;height:100%;object-fit:cover}.item-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item small{display:block;color:var(--muted);margin-top:4px}
-.star{color:#ffd45c;font-size:20px;background:none;padding:5px}.empty{text-align:center;padding:35px 15px;color:var(--muted)}
-video{width:100%;aspect-ratio:16/9;background:black;border-radius:12px;max-height:480px}#playerTitle{color:var(--muted);margin:10px 0}
-.player-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:75px;background:#100a1b;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
-.navbtn{background:none;color:#93869f;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;padding:8px 5px;min-width:55px}
-.navbtn .ico{font-size:21px}.navbtn.active{color:#d28bff}.navbtn.active .ico{filter:drop-shadow(0 0 5px #a23aff)}
-.tabbar{display:flex;gap:8px;overflow:auto;margin-bottom:14px}.tabbar button{white-space:nowrap}.tabbar button.active{background:var(--purple);color:white}
-.settings-section{margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--line)}.settings-section:last-child{border:0}
-.hidden{display:none!important}.small{font-size:12px;color:var(--muted);line-height:1.5}.status{color:#d6a1ff;min-height:20px;margin-top:12px;font-size:13px}
-.adbox{text-align:center;overflow:hidden;min-height:55px}.adtitle{font-size:10px;color:var(--muted);margin-bottom:7px}.adbox iframe{max-width:100%}
-.badge{font-size:10px;color:#d5a6ff;background:#302044;padding:5px 8px;border-radius:20px}
-@media(max-width:650px){main{padding:11px}.row{grid-template-columns:1fr}.hero h1{font-size:24px}.list{max-height:55vh}}
-</style>
-</head>
-<body>
-<header><div class="brand">STREAM<span>PLAY</span></div><button class="iconbtn" onclick="navigate('settings')" aria-label="Configurações">⚙</button></header>
+:root{color-scheme:dark;--bg:#071321;--panel:#0e2032;--cyan:#00c9e8;--muted:#9db2c4}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#06101c,#0a1b2b);color:#f4f8fb;font:15px Arial,sans-serif}
+header{padding:17px 20px;background:#081725;border-bottom:1px solid #18364c;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2}
+.brand{font-size:24px;font-weight:800;letter-spacing:.4px}.brand span{color:var(--cyan)}main{max-width:1100px;margin:auto;padding:16px}
+.card{background:var(--panel);border:1px solid #1c3a50;border-radius:15px;padding:16px;margin-bottom:14px}h2{font-size:18px;margin:0 0 14px}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 6px}input{width:100%;padding:13px;border-radius:9px;border:1px solid #29485e;background:#071725;color:white;font-size:16px}
+button{border:0;border-radius:9px;padding:12px 16px;background:var(--cyan);color:#03131d;font-weight:700;font-size:14px;cursor:pointer;min-height:44px}button.secondary{background:#203b50;color:#eaf5fb}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}#status{color:#ffd27a;min-height:22px;margin-top:12px;overflow-wrap:anywhere}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 15px}.tabs button.active{background:#087f9c;color:white}.content{display:grid;grid-template-columns:minmax(150px,260px) 1fr;gap:14px;min-width:0}
+.list{max-height:420px;overflow:auto}.item{padding:12px;border-bottom:1px solid #20394c;cursor:pointer;overflow-wrap:anywhere}.item:active,.item:hover{background:#17344a}
+video{width:100%;max-height:420px;background:#000;border-radius:12px;aspect-ratio:16/9}#playerTitle{color:var(--muted);margin:8px 0 12px;overflow-wrap:anywhere}
+.small{font-size:12px;color:var(--muted);line-height:1.5}#homeAds{text-align:center;overflow:hidden}#homeAds .ad-label{font-size:11px;color:var(--muted);margin-bottom:8px}#homeAds .ad-content{display:flex;justify-content:center;align-items:center;min-height:50px}#homeAds[hidden]{display:none}.notice{border:1px solid #31516a;background:#10283b;border-radius:10px;padding:11px;margin-top:10px}
+@media(max-width:650px){.row,.content{grid-template-columns:1fr}main{padding:10px}.list{max-height:230px}header{padding:14px 15px}}
+</style></head><body>
+<header><div class="brand">STREAM<span>PLAY</span></div><div class="small">PLAYER IPTV</div></header>
 <main>
-<section class="page active" id="page-home">
-<div class="hero"><h1>Seu entretenimento.<br><strong>Do seu jeito.</strong></h1><p>TV ao vivo, filmes e séries em um só lugar.</p><button class="primary" onclick="navigate('live')">Assistir agora ▶</button></div>
-<div class="stats"><div class="stat"><b id="countLive">0</b><span>Canais</span></div><div class="stat"><b id="countMovies">0</b><span>Filmes</span></div><div class="stat"><b id="countSeries">0</b><span>Séries</span></div></div>
-<div class="section-head"><h2>Continuar assistindo</h2></div><div class="card" id="recentBox"><div class="empty">Seu histórico aparecerá aqui.</div></div>
-<div class="card adbox"><div class="adtitle">PUBLICIDADE</div><div id="ad1"><script>var atOptions={'key':'fa08f58745eb07d27edbcd78ce349263','format':'iframe','height':50,'width':320,'params':{}};</script><script data-cfasync="false" src="https://bancadeltempoidea.org/22/fa08f58745eb07d27edbcd78ce349263"></script></div></div>
-<div class="card adbox"><div class="adtitle">PUBLICIDADE</div><div id="ad2"><script data-cfasync="false" src="https://bancadeltempoidea.org/14/33871ed0e31464fbb9adc6a94b4b1e42"></script></div></div>
+<section class="card"><h2>Conectar ao IPTV</h2>
+<div class="row"><div><label>Servidor</label><input id="server" value="http://spacedns.online" autocomplete="url" spellcheck="false"></div><div><label>Usuário</label><input id="username" autocomplete="username" placeholder="Seu usuário"></div></div>
+<label>Senha</label><input id="password" type="password" autocomplete="current-password" placeholder="Sua senha">
+<div class="actions"><button id="connect">Conectar</button><button class="secondary" id="disconnect">Limpar dados</button></div><div id="status" role="status" aria-live="polite"></div>
+<p class="small">Use somente uma assinatura IPTV legítima e autorizada. O StreamPlay não fornece canais, filmes ou credenciais. Os dados de acesso são usados para consultar o servidor informado e não são salvos pelo aplicativo.</p></section>
+<!-- Banner publicitário fornecido pelo proprietário do projeto -->
+<section class="card" id="homeAds">
+ <div class="ad-label">PUBLICIDADE</div>
+ <div class="ad-content">
+  <script>
+   var atOptions = {
+    'key' : 'fa08f58745eb07d27edbcd78ce349263',
+    'format' : 'iframe',
+    'height' : 50,
+    'width' : 320,
+    'params' : {}
+   };
+  </script>
+  <script data-cfasync="false" src="https://bancadeltempoidea.org/22/fa08f58745eb07d27edbcd78ce349263"></script>
+ </div>
 </section>
-<section class="page" id="page-live"><div class="section-head"><h2>TV ao vivo</h2><span class="badge" id="liveBadge">0 canais</span></div><input class="search" id="searchLive" placeholder="Pesquisar canais..." oninput="renderCategory('live')"><div class="tabbar" id="liveCategories"></div><div class="card" id="liveList"><div class="empty">Adicione uma playlist nas configurações.</div></div></section>
-<section class="page" id="page-movies"><div class="section-head"><h2>Filmes</h2><span class="badge" id="movieBadge">0 filmes</span></div><input class="search" id="searchMovies" placeholder="Pesquisar filmes..." oninput="renderCategory('movie')"><div class="tabbar" id="movieCategories"></div><div class="card" id="movieList"><div class="empty">Nenhum filme carregado.</div></div></section>
-<section class="page" id="page-series"><div class="section-head"><h2>Séries</h2><span class="badge" id="seriesBadge">0 séries</span></div><input class="search" id="searchSeries" placeholder="Pesquisar séries..." oninput="renderCategory('series')"><div class="tabbar" id="seriesCategories"></div><div class="card" id="seriesList"><div class="empty">Nenhuma série carregada.</div></div></section>
-<section class="page" id="page-favorites"><div class="section-head"><h2>Meus favoritos</h2></div><div class="card" id="favoriteList"><div class="empty">Seus favoritos aparecerão aqui.</div></div></section>
-<section class="page" id="page-player"><div class="section-head"><h2>Reprodutor</h2><span class="badge">STREAMPLAY</span></div><div class="card"><div class="player-actions"><button class="secondary" onclick="window.navigate(window.lastPage || 'live')">← Voltar</button><button class="secondary" onclick="toggleCurrentFavorite()">☆ Favoritar</button><button class="secondary" onclick="castTV()">📺 Transmitir</button></div><video id="video" controls playsinline webkit-playsinline></video><h3 id="playerTitle">Selecione um conteúdo.</h3><div class="small" id="playerInfo"></div></div></section>
-<section class="page" id="page-settings"><div class="section-head"><h2>Configurações</h2></div><div class="card">
-<div class="settings-section"><h3>📡 Listas e conexões</h3><p>Gerencie suas contas e playlists.</p>
-<div class="tabbar" id="connectionTabs"><button class="primary active" onclick="showConnection('xtream',this)">Xtream Codes</button><button class="secondary" onclick="showConnection('m3u',this)">M3U / URL</button><button class="secondary" onclick="showConnection('file',this)">Arquivo</button></div>
-<div id="conn-xtream"><label>Servidor</label><input id="server" placeholder="http://servidor.com"><label>Usuário</label><input id="username" autocomplete="username" placeholder="Seu usuário"><label>Senha</label><input id="password" type="password" autocomplete="current-password" placeholder="Sua senha"><div class="actions"><button class="primary" onclick="connectXtream()">Conectar Xtream</button></div></div>
-<div id="conn-m3u" class="hidden"><label>Nome da playlist</label><input id="m3uName" placeholder="Minha lista"><label>URL M3U / M3U8</label><input id="m3uURL" placeholder="https://servidor.com/lista.m3u"><div class="actions"><button class="primary" onclick="addM3U()">Adicionar e carregar</button></div></div>
-<div id="conn-file" class="hidden"><label>Nome da playlist (opcional)</label><input id="fileName" placeholder="Minha lista"><label>Arquivo M3U / M3U8</label><input id="playlistFile" type="file" accept=".m3u,.m3u8,audio/x-mpegurl,application/vnd.apple.mpegurl"><div class="actions"><button class="primary" onclick="importM3UFile()">Importar e carregar</button></div></div>
-<div id="connectionStatus" class="status" role="status"></div></div>
-<div class="settings-section"><h3>📚 Minhas playlists</h3><div id="playlistManager"><div class="empty">Nenhuma lista adicionada.</div></div><div class="actions"><button class="secondary" onclick="refreshCurrent()">↻ Atualizar playlist</button><button class="secondary" onclick="clearCatalog()">Limpar catálogo</button></div></div>
-<div class="settings-section"><h3>⚙ Preferências</h3><label>Idioma</label><select id="language"><option value="pt-BR">Português</option><option value="en">English</option></select><label>Reprodução</label><select id="autoplay"><option value="1">Reprodução automática</option><option value="0">Reprodução manual</option></select><div class="actions"><button class="primary" onclick="savePreferences()">Salvar preferências</button></div></div>
-<div class="settings-section"><h3>ℹ Sobre</h3><p class="small">StreamPlay — seu player de mídia.</p><p class="small">O StreamPlay não fornece canais, filmes ou séries. Utilize somente listas e serviços aos quais você tenha autorização de acesso.</p></div>
-</div></section>
+<section class="card"><div class="tabs"><button class="active" data-kind="live">TV ao vivo</button><button class="secondary" data-kind="movie">Filmes</button><button class="secondary" data-kind="series">Séries</button></div>
+<div class="content"><div><h2 id="listHeading">Canais</h2><div id="items" class="list small">Conecte sua conta para carregar a lista.</div></div>
+<div><video id="video" controls playsinline preload="none"></video><div id="playerTitle">Selecione um conteúdo para reproduzir.</div><div class="notice small">Se o vídeo não iniciar, o formato ou o protocolo pode não ser compatível com o aparelho.</div></div></div></section>
 </main>
-<nav class="bottom-nav">
-<button class="navbtn active" data-page="home" onclick="navigate('home')"><span class="ico">⌂</span>Início</button>
-<button class="navbtn" data-page="live" onclick="navigate('live')"><span class="ico">▣</span>TV</button>
-<button class="navbtn" data-page="movies" onclick="navigate('movies')"><span class="ico">🎬</span>Filmes</button>
-<button class="navbtn" data-page="series" onclick="navigate('series')"><span class="ico">▤</span>Séries</button>
-<button class="navbtn" data-page="favorites" onclick="navigate('favorites')"><span class="ico">☆</span>Favoritos</button>
-</nav>
 <script>
-"use strict";
-const $=id=>document.getElementById(id);
-const catalog={live:[],movie:[],series:[]};
-let categories={live:[],movie:[],series:[]},selectedCategory={live:"all",movie:"all",series:"all"};
-let currentPlaylist=localStorage.getItem("sp_currentPlaylist")||null,credentials=null,currentItem=null,lastPage="live",currentPage="home",activeConnection="xtream",seriesEpisodes=[];
-let favoriteIds=new Set(readJSON("sp_favorites",[])),history=readJSON("sp_history",[]),playlists=readJSON("sp_playlists",[]);
-let xtreamCache=readJSON("sp_xtreamCache",{});
-function readJSON(k,d){try{return JSON.parse(localStorage.getItem(k)||"null")??d}catch(e){return d}}
-function message(t){$("connectionStatus").textContent=t}
-function navigate(page){if(!$("page-"+page))return;if(page==="player")lastPage=currentPage;currentPage=page;window.lastPage=lastPage;window.currentPage=currentPage;document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$("page-"+page).classList.add("active");document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));window.scrollTo(0,0);if(page==="favorites")renderFavorites();if(page==="home")renderHome()}
-function showConnection(type,button){activeConnection=type;["xtream","m3u","file"].forEach(t=>$("conn-"+t).classList.toggle("hidden",t!==type));document.querySelectorAll("#connectionTabs button").forEach(b=>{b.classList.toggle("active",b===button);b.classList.toggle("primary",b===button);b.classList.toggle("secondary",b!==button)})}
-function normalizeId(i){return String(i.stream_id||i.series_id||i.id||i.url||i.name)}
-function saveFavorites(){localStorage.setItem("sp_favorites",JSON.stringify([...favoriteIds]))}
-function toggleCurrentFavorite(){if(currentItem)toggleFavorite(currentItem)}
-function toggleFavorite(item){let id=normalizeId(item);favoriteIds.has(id)?favoriteIds.delete(id):favoriteIds.add(id);saveFavorites();renderFavorites()}
-function isFavorite(item){return favoriteIds.has(normalizeId(item))}
-function saveHistory(item){history=history.filter(x=>normalizeId(x)!==normalizeId(item));history.unshift(item);history=history.slice(0,10);localStorage.setItem("sp_history",JSON.stringify(history));renderHome()}
-function renderHome(){$("countLive").textContent=catalog.live.length;$("countMovies").textContent=catalog.movie.length;$("countSeries").textContent=catalog.series.length;$("recentBox").innerHTML="";if(!history.length){$("recentBox").innerHTML='<div class="empty">Seu histórico aparecerá aqui.</div>';return}history.slice(0,4).forEach(i=>$("recentBox").appendChild(makeItem(i)))}
-function makeItem(item){let div=document.createElement("div");div.className="item";let icon=document.createElement("div");icon.className="item-icon";if(item.logo){let img=document.createElement("img");img.src=item.logo;img.onerror=()=>img.remove();icon.appendChild(img)}else icon.textContent="▶";let name=document.createElement("div");name.className="item-name";name.textContent=item.name||"Sem nome";let sub=document.createElement("small");sub.textContent=item.group||item.category_name||"StreamPlay";name.appendChild(sub);let star=document.createElement("button");star.className="star";star.textContent=isFavorite(item)?"★":"☆";star.onclick=e=>{e.stopPropagation();toggleFavorite(item);star.textContent=isFavorite(item)?"★":"☆"};div.append(icon,name,star);div.onclick=()=>playItem(item);return div}
-function renderCategory(kind){let input=$("search"+({live:"Live",movie:"Movies",series:"Series"}[kind]));let search=input.value.toLowerCase(),target=$(kind==="live"?"liveList":kind==="movie"?"movieList":"seriesList"),cat=selectedCategory[kind];let list=catalog[kind].filter(i=>(i.name||"").toLowerCase().includes(search)&&(cat==="all"||(i.group||i.category_name||"Outros")===cat));target.innerHTML="";if(!list.length){target.innerHTML='<div class="empty">Nenhum conteúdo encontrado.</div>';return}list.forEach(i=>target.appendChild(makeItem(i)))}
-function renderCategories(kind){let target=$(kind==="live"?"liveCategories":kind==="movie"?"movieCategories":"seriesCategories");target.innerHTML="";let names=["all",...new Set(catalog[kind].map(x=>x.group||x.category_name||"Outros"))];names.forEach(n=>{let b=document.createElement("button");b.className=selectedCategory[kind]===n?"primary active":"secondary";b.textContent=n==="all"?"Todas":n;b.onclick=()=>{selectedCategory[kind]=n;renderCategories(kind);renderCategory(kind)};target.appendChild(b)})}
-function updateCatalog(){["live","movie","series"].forEach(k=>{renderCategories(k);renderCategory(k)});$("liveBadge").textContent=catalog.live.length+" canais";$("movieBadge").textContent=catalog.movie.length+" filmes";$("seriesBadge").textContent=catalog.series.length+" séries";renderHome()}
-function setCatalog(d){catalog.live=d.live||[];catalog.movie=d.movie||[];catalog.series=d.series||[];selectedCategory={live:"all",movie:"all",series:"all"};updateCatalog()}
-function renderFavorites(){let box=$("favoriteList");box.innerHTML="";let all=[...catalog.live,...catalog.movie,...catalog.series,...history],unique=[...new Map(all.filter(isFavorite).map(x=>[normalizeId(x),x])).values()];if(!unique.length){box.innerHTML='<div class="empty">Nenhum favorito adicionado.</div>';return}unique.forEach(i=>box.appendChild(makeItem(i)))}
-function parseM3U(txt){let lines=txt.split(/\r?\n/),items=[],cur=null;for(let line of lines){line=line.trim();if(line.startsWith("#EXTINF")){let name=line.split(",").pop().trim()||"Sem nome",logo=(line.match(/tvg-logo="([^"]*)"/i)||[])[1]||"",group=(line.match(/group-title="([^"]*)"/i)||[])[1]||"Outros";cur={name,logo,group}}else if(line&&!line.startsWith("#")&&cur){cur.url=line;cur.id=line;items.push(cur);cur=null}}return items}
-function classifyM3U(items){let out={live:[],movie:[],series:[]};items.forEach(i=>{let t=(i.group+" "+i.name+" "+i.url).toLowerCase();if(/series|série|temporada|epis[oó]dio/.test(t))out.series.push(i);else if(/movie|filme|vod|cinema/.test(t)||/\.(mp4|mkv|avi)(\?|$)/i.test(i.url))out.movie.push(i);else out.live.push(i)});return out}
-function savePlaylists(){try{localStorage.setItem("sp_playlists",JSON.stringify(playlists));localStorage.setItem("sp_currentPlaylist",currentPlaylist||"")}catch(e){message("Armazenamento cheio. A lista pode não persistir após fechar o navegador.")}renderPlaylistManager()}
-function renderPlaylistManager(){let box=$("playlistManager");box.innerHTML="";if(!playlists.length){box.innerHTML='<div class="empty">Nenhuma lista adicionada.</div>';return}playlists.forEach(p=>{let row=document.createElement("div");row.className="item";let nm=document.createElement("div");nm.className="item-name";nm.textContent=p.name+" ";let sm=document.createElement("small");sm.textContent=(p.type==="xtream"?"Xtream Codes":p.type==="file"?"Arquivo M3U":"M3U URL")+(p.id===currentPlaylist?" • Ativa":"");nm.appendChild(sm);let use=document.createElement("button");use.className="secondary";use.textContent="Abrir";use.onclick=()=>activatePlaylist(p.id);let del=document.createElement("button");del.className="secondary";del.textContent="Excluir";del.onclick=()=>deletePlaylist(p.id);row.append(nm,use,del);box.appendChild(row)})}
-function activatePlaylist(id){let p=playlists.find(x=>x.id===id);if(!p)return;if(!p.cache){message("Esta lista precisa ser atualizada.");return}currentPlaylist=id;credentials=p.type==="xtream"?{server:p.server,user:p.user,pass:p.pass}:null;savePlaylists();setCatalog(p.cache);navigate("home");message("Playlist ativada.")}
-function deletePlaylist(id){if(!confirm("Excluir esta playlist do StreamPlay?"))return;playlists=playlists.filter(p=>p.id!==id);if(currentPlaylist===id){currentPlaylist=playlists[0]?.id||null;let p=playlists.find(x=>x.id===currentPlaylist);setCatalog(p?.cache||{live:[],movie:[],series:[]})}savePlaylists()}
-async function addM3U(){let url=$("m3uURL").value.trim();if(!url)return message("Informe o endereço da playlist.");if(!/^https?:\/\//i.test(url))return message("Informe um endereço HTTP ou HTTPS válido.");message("Baixando playlist...");try{let r=await fetch(url);if(!r.ok)throw Error("Servidor respondeu "+r.status);let txt=await r.text();let data=classifyM3U(parseM3U(txt));if(!Object.values(data).some(a=>a.length))throw Error("Nenhum conteúdo M3U reconhecido.");let p={id:"p"+Date.now(),name:$("m3uName").value.trim()||"Playlist M3U",type:"m3u",url,cache:data,loadedAt:Date.now()};playlists.push(p);currentPlaylist=p.id;savePlaylists();setCatalog(data);$("m3uURL").value="";message("Playlist carregada e salva.");navigate("home")}catch(e){message(e.message+" Verifique o link e se o servidor permite acesso CORS pelo navegador.")}}
-async function importM3UFile(){let f=$("playlistFile").files[0];if(!f)return message("Escolha um arquivo M3U ou M3U8.");message("Importando arquivo...");try{let data=classifyM3U(parseM3U(await f.text()));if(!Object.values(data).some(a=>a.length))throw Error("Nenhum conteúdo M3U reconhecido.");let p={id:"p"+Date.now(),name:$("fileName").value.trim()||f.name,type:"file",cache:data,loadedAt:Date.now()};playlists.push(p);currentPlaylist=p.id;savePlaylists();setCatalog(data);$("playlistFile").value="";message("Arquivo importado com sucesso.");navigate("home")}catch(e){message(e.message)}}
-async function xtreamRequest(server,user,pass,params){
- let base=server.trim().replace(/\/+$/,"").replace(/\/player_api\.php$/i,"");
- // No aplicativo Android, usa a ponte nativa para evitar o bloqueio CORS do navegador.
- if(window.StreamPlayNative && typeof window.StreamPlayNative.post === "function"){
-  const query={};
-  if(params){new URLSearchParams(params).forEach((value,key)=>{query[key]=value;});}
-  let raw=window.StreamPlayNative.post(base,user,pass,JSON.stringify(query));
-  let data;
-  try{data=JSON.parse(raw);}catch(e){throw Error("Resposta inválida do servidor Xtream.");}
-  if(data && data.__streamplay_error)throw Error(data.__streamplay_error);
-  if(data && data.user_info && Number(data.user_info.auth)===0)throw Error("Usuário ou senha recusados.");
-  return data;
- }
- // Em navegador/GitHub Pages, depende de o provedor permitir CORS.
- const url=base+"/player_api.php?username="+encodeURIComponent(user)+"&password="+encodeURIComponent(pass)+(params?"&"+params:"");
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
- try{
-  const response=await fetch(url,{signal:controller.signal,cache:"no-store"});
-  if(!response.ok)throw Error("Falha na comunicação Xtream: HTTP "+response.status);
-  const data=await response.json();
-  if(data&&data.user_info&&Number(data.user_info.auth)===0)throw Error("Usuário ou senha recusados.");
-  return data;
- }catch(e){if(e.name==="AbortError")throw Error("Tempo de conexão esgotado.");throw e;}
- finally{clearTimeout(timer);}
+const $=id=>document.getElementById(id);let creds=null,activeKind="live",records=[];const status=t=>$("status").textContent=t;
+function showAds(){ $("homeAds").hidden=false; }
+function hideAds(){ $("homeAds").hidden=true; }
+$("video").addEventListener("play",hideAds);
+$("video").addEventListener("pause",showAds);
+$("video").addEventListener("ended",showAds);
+async function api(params={}){
+ if(!window.StreamPlayNative)throw new Error("A interface Android não foi carregada. Feche e abra o aplicativo novamente.");
+ const raw=window.StreamPlayNative.post($("server").value.trim(),creds.username,creds.password,JSON.stringify(params));
+ let data;try{data=JSON.parse(raw)}catch{throw new Error("Resposta inesperada do servidor IPTV.")}
+ if(data&&data.__streamplay_error)throw new Error(data.__streamplay_error);return data;
 }
-async function connectXtream(){let server=$("server").value.trim().replace(/\/+$/,""),user=$("username").value.trim(),pass=$("password").value;if(!server||!user||!pass)return message("Preencha servidor, usuário e senha.");if(!/^https?:\/\//i.test(server))return message("O servidor deve começar com http:// ou https://");message("Conectando ao servidor Xtream...");credentials={server,user,pass};try{let info=await xtreamRequest(server,user,pass,"");if(info.user_info&&info.user_info.auth===0)throw Error("Usuário ou senha recusados.");let d=await loadXtreamCatalog(server,user,pass);let p={id:"x"+Date.now(),name:"Xtream • "+user,type:"xtream",server,user,pass,cache:d,loadedAt:Date.now()};playlists.push(p);currentPlaylist=p.id;savePlaylists();setCatalog(d);message("Xtream conectado e catálogo carregado.");navigate("home")}catch(e){message("Não foi possível conectar: "+e.message+(window.StreamPlayNative?"":". No navegador, o servidor precisa permitir CORS."))}}
-async function loadXtreamCatalog(server,user,pass){
- const actions=["get_live_streams","get_vod_streams","get_series"];
- const results=await Promise.allSettled(actions.map(a=>xtreamRequest(server,user,pass,"action="+a)));
- const live=results[0].status==="fulfilled"&&Array.isArray(results[0].value)?results[0].value:[];
- const vod=results[1].status==="fulfilled"&&Array.isArray(results[1].value)?results[1].value:[];
- const series=results[2].status==="fulfilled"&&Array.isArray(results[2].value)?results[2].value:[];
- if(results[0].status==="rejected"&&results[1].status==="rejected"&&results[2].status==="rejected")throw results[1].reason||results[0].reason||results[2].reason;
- const categoryActions=["get_live_categories","get_vod_categories","get_series_categories"];
- const categoryResults=await Promise.allSettled(categoryActions.map(a=>xtreamRequest(server,user,pass,"action="+a)));
- const categoryLists=categoryResults.map(r=>r.status==="fulfilled"&&Array.isArray(r.value)?r.value:[]);
- const base=server.trim().replace(/\/+$/,"" ).replace(/\/player_api\.php$/i,"");
- const pathPart=v=>encodeURIComponent(String(v));
- const liveItems=live.map(x=>({...x,name:x.name||x.title||"Canal sem nome",group:categoryLists[0].find(c=>String(c.category_id)===String(x.category_id))?.category_name||"Outros",id:x.stream_id,url:base+"/live/"+pathPart(user)+"/"+pathPart(pass)+"/"+x.stream_id+"."+(x.container_extension||"ts")}));
- const movieItems=vod.map(x=>({...x,name:x.name||x.title||"Filme sem nome",group:categoryLists[1].find(c=>String(c.category_id)===String(x.category_id))?.category_name||"Outros",id:x.stream_id,url:base+"/movie/"+pathPart(user)+"/"+pathPart(pass)+"/"+x.stream_id+"."+(x.container_extension||"mp4")}));
- const seriesItems=series.map(x=>({...x,name:x.name||x.title||"Série sem nome",group:categoryLists[2].find(c=>String(c.category_id)===String(x.category_id))?.category_name||"Outros",id:x.series_id}));
- return{live:liveItems,movie:movieItems,series:seriesItems};
-}
-async function refreshCurrent(){let p=playlists.find(x=>x.id===currentPlaylist);if(!p)return message("Nenhuma playlist ativa para atualizar.");message("Atualizando playlist...");try{if(p.type==="xtream")p.cache=await loadXtreamCatalog(p.server,p.user,p.pass);else if(p.type==="m3u"){let r=await fetch(p.url);if(!r.ok)throw Error("Falha ao baixar playlist");p.cache=classifyM3U(parseM3U(await r.text()))}else throw Error("Para atualizar arquivo local, importe o arquivo novamente.");p.loadedAt=Date.now();savePlaylists();setCatalog(p.cache);message("Playlist atualizada.")}catch(e){message("Erro ao atualizar: "+e.message)}}
-function clearCatalog(){if(!confirm("Limpar o catálogo carregado? As playlists salvas não serão excluídas."))return;setCatalog({live:[],movie:[],series:[]});message("Catálogo limpo.")}
-function playItem(item){currentItem=item;let url=item.url||"";let p=playlists.find(x=>x.id===currentPlaylist);if(p&&p.type==="xtream"){credentials={server:p.server,user:p.user,pass:p.pass};if(!url&&item.stream_id){let base=p.server.replace(/\/+$/ ,"").replace(/\/player_api\.php$/i,"");let kind=catalog.movie.some(x=>String(x.stream_id)===String(item.stream_id))?"movie":"live";let ext=item.container_extension||(kind==="live"?"ts":"mp4");url=base+"/"+kind+"/"+encodeURIComponent(p.user)+"/"+encodeURIComponent(p.pass)+"/"+item.stream_id+"."+ext}}if(!url){if(item.series_id)return openSeries(item);message("Não foi possível localizar o endereço deste conteúdo.");return}let v=$("video");try{v.pause();v.removeAttribute("src");v.src=url;v.load();$("playerTitle").textContent=item.name||"Reproduzindo";$("playerInfo").textContent=item.group||item.category_name||"";navigate("player");if($("autoplay").value!=="0")v.play().catch(()=>{$("playerInfo").textContent+=" • Toque em play para iniciar."});saveHistory(item)}catch(e){message("Erro ao abrir o player: "+e.message)}}
-async function openSeries(item){let p=playlists.find(x=>x.id===currentPlaylist);if(!p||p.type!=="xtream")return message("A reprodução de episódios de séries M3U depende de URLs de episódios na própria lista.");try{message("Carregando episódios...");let eps=await xtreamRequest(p.server,p.user,p.pass,"action=get_series_info&series_id="+encodeURIComponent(item.series_id));let episodes=Object.values(eps.episodes||{}).flat();if(!episodes.length)throw Error("Nenhum episódio disponível.");let chosen=episodes[0],ext=chosen.container_extension||"mp4",url=p.server+"/series/"+encodeURIComponent(p.user)+"/"+encodeURIComponent(p.pass)+"/"+chosen.id+"."+ext;playItem({...chosen,name:item.name+" • "+(chosen.title||"Episódio"),url,group:item.group})}catch(e){message("Erro ao carregar série: "+e.message)}}
-function castTV(){message("Transmitir depende de Chromecast, navegador compatível e suporte do dispositivo. Use o menu de transmissão do Chrome/Android, se disponível.")}
-function savePreferences(){localStorage.setItem("sp_language",$("language").value);localStorage.setItem("sp_autoplay",$("autoplay").value);message("Preferências salvas.")}
-function init(){ $("language").value=localStorage.getItem("sp_language")||"pt-BR";$("autoplay").value=localStorage.getItem("sp_autoplay")||"1";let p=playlists.find(x=>x.id===currentPlaylist);if(!p&&playlists.length){p=playlists[playlists.length-1];currentPlaylist=p.id}if(p){credentials=p.type==="xtream"?{server:p.server,user:p.user,pass:p.pass}:null;if(p.cache)setCatalog(p.cache)}renderPlaylistManager();renderHome()}
-document.addEventListener("DOMContentLoaded",init);
-// Disponibiliza explicitamente todas as funções usadas pelos botões HTML.
-Object.assign(window,{navigate,showConnection,renderCategory,renderCategories,connectXtream,addM3U,importM3UFile,refreshCurrent,clearCatalog,toggleCurrentFavorite,toggleFavorite,castTV,savePreferences,activatePlaylist,deletePlaylist,playItem,openSeries,renderFavorites,saveHistory});
-window.lastPage=lastPage;window.currentPage=currentPage;
-window.addEventListener("error",function(ev){try{const box=document.getElementById("connectionStatus");if(box)box.textContent="Ocorreu um erro no aplicativo: "+(ev.message||"erro de JavaScript");}catch(_){}});
-window.addEventListener("unhandledrejection",function(ev){try{const box=document.getElementById("connectionStatus");if(box)box.textContent="Falha ao executar a ação: "+(ev.reason&&ev.reason.message?ev.reason.message:String(ev.reason));}catch(_){}});
-</script>
-</body>
-</html>
+function labelFor(kind){return kind==="live"?"Canais":kind==="movie"?"Filmes":"Séries"}
+async function loadKind(kind){activeKind=kind;$("listHeading").textContent=labelFor(kind);$("items").textContent="Carregando...";
+ document.querySelectorAll(".tabs button").forEach(b=>{b.classList.toggle("active",b.dataset.kind===kind);b.classList.toggle("secondary",b.dataset.kind!==kind)});
+ try{const action=kind==="live"?"get_live_categories":kind==="movie"?"get_vod_categories":"get_series_categories";const categories=await api({action});const ids=Array.isArray(categories)?categories.map(x=>x.category_id).filter(Boolean):[];let all=[];
+ for(const id of ids){const part=await api({action:kind==="live"?"get_live_streams":kind==="movie"?"get_vod_streams":"get_series",category_id:id});if(Array.isArray(part))all.push(...part)}
+ if(!all.length)all=await api({action:kind==="live"?"get_live_streams":kind==="movie"?"get_vod_streams":"get_series"});records=Array.isArray(all)?all:[];renderItems();
+ }catch(e){$("items").textContent=e.message;status("Não foi possível carregar a lista.")}}
+function renderItems(){const box=$("items");box.innerHTML="";if(!records.length){box.textContent="Nenhum conteúdo retornado pelo provedor.";return}
+ records.forEach(item=>{const el=document.createElement("div");el.className="item";el.textContent=item.name||"Sem nome";el.onclick=()=>play(item);box.appendChild(el)});status(records.length+" itens carregados.")}
+function play(item){const id=item.stream_id||item.series_id||item.id;if(!id){status("Não foi possível identificar este conteúdo.");return}
+ if(activeKind==="series"){status("Este catálogo lista séries; a reprodução de episódios ainda não está disponível nesta versão.");return}
+ const ext=activeKind==="live"?"ts":(item.container_extension||"mp4");const base=$("server").value.trim().replace(/\/+$/,""),u=encodeURIComponent;
+ const url=base+"/"+(activeKind==="live"?"live":"movie")+"/"+u(creds.username)+"/"+u(creds.password)+"/"+u(id)+"."+ext;
+ $("video").src=url;$("playerTitle").textContent=item.name||"Reproduzindo";$("video").play().catch(()=>status("Toque em reproduzir. Se não iniciar, o formato pode não ser compatível."))}
+$("connect").onclick=async()=>{let server=$("server").value.trim().replace(/\/+$/,""),parsed;try{parsed=new URL(server)}catch{status("Informe um endereço de servidor válido.");return}
+ if(!["http:","https:"].includes(parsed.protocol)){status("O servidor precisa usar HTTP ou HTTPS.");return}
+ creds={username:$("username").value.trim(),password:$("password").value};if(!creds.username||!creds.password){status("Informe usuário e senha.");return}
+ status("Conectando...");try{const info=await api({});if(info.user_info&&Number(info.user_info.auth)===0)throw new Error("Usuário ou senha recusados pelo provedor.");if(info.user_info&&info.user_info.status==="Disabled")throw new Error("Conta desativada pelo provedor.");status("Conectado! Carregando canais...");await loadKind("live")}catch(e){status(e.message);creds=null}};
+$("disconnect").onclick=()=>{creds=null;$("username").value="";$("password").value="";$("items").textContent="Conecte sua conta para carregar a lista.";$("video").pause();$("video").removeAttribute("src");$("video").load();showAds();status("Dados limpos deste aparelho.")};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{if(!creds){status("Conecte primeiro.");return}loadKind(b.dataset.kind)});
+</script></body></html>
