@@ -1,607 +1,200 @@
+html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090611">
 <title>StreamPlay+</title>
 <style>
-:root{--bg:#090611;--panel:#151020;--panel2:#211633;--purple:#9238ed;--pink:#c34cff;--text:#fff;--muted:#aaa0b9;--line:#30213e}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif;padding-bottom:90px}
-button,input,select{font:inherit}button{cursor:pointer;border:0}
-header{height:65px;padding:0 17px;background:#100a1b;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20}
-.brand{font-size:24px;font-weight:900}.brand span{color:var(--pink)}
-.iconbtn{background:var(--panel2);color:white;padding:10px;border-radius:10px}
-main{max-width:1100px;margin:auto;padding:15px}.page{display:none}.page.active{display:block}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:15px}
-h2{font-size:18px;margin:0 0 14px}h3{font-size:15px;margin:0 0 10px}p{color:var(--muted);line-height:1.5}
-label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}
-input,select{width:100%;padding:13px;border-radius:9px;border:1px solid #45315b;background:#0b0812;color:white}
-button.primary{background:var(--purple);color:white;padding:12px 16px;border-radius:9px;font-weight:bold}
-button.secondary{background:#30223f;color:white;padding:12px 15px;border-radius:9px}
-button:disabled{opacity:.5}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
-.hero{background:linear-gradient(130deg,#35105e,#171026 65%,#09263b);border:1px solid #63358a;border-radius:18px;padding:23px;margin-bottom:16px}
-.hero h1{font-size:27px;margin:0 0 9px}.hero p{margin:0 0 15px}.hero strong{color:#e2b7ff}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#211633;padding:13px;border-radius:11px;text-align:center}
-.stat b{display:block;font-size:20px;color:#d59bff}.stat span{font-size:11px;color:var(--muted)}
-.section-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 12px}.section-head h2{margin:0}
-.search{margin-bottom:13px}.list{max-height:65vh;overflow:auto}
-.item{display:flex;align-items:center;gap:11px;padding:12px;border-bottom:1px solid var(--line);cursor:pointer;min-height:54px}
-.item:hover,.item.selected{background:#302044}
-.item-icon{width:39px;height:39px;flex-shrink:0;border-radius:9px;background:#2d1942;display:grid;place-items:center;color:#d8a8ff;font-weight:bold;overflow:hidden}
-.item-icon img{width:100%;height:100%;object-fit:cover}
-.item-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.item small{display:block;color:var(--muted);margin-top:4px}
-.star{color:#ffd45c;font-size:20px;background:none;padding:5px}
-.empty{text-align:center;padding:35px 15px;color:var(--muted)}
-video{width:100%;aspect-ratio:16/9;background:black;border-radius:12px;max-height:480px}
-#playerTitle{color:var(--muted);margin:10px 0}
-.player-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:75px;background:#100a1b;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
-.navbtn{background:none;color:#93869f;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;padding:8px 5px;min-width:55px}
-.navbtn .ico{font-size:21px}.navbtn.active{color:#d28bff}.navbtn.active .ico{filter:drop-shadow(0 0 5px #a23aff)}
-.tabbar{display:flex;gap:8px;overflow:auto;margin-bottom:14px}.tabbar button{white-space:nowrap}.tabbar button.active{background:var(--purple);color:white}
-.settings-section{margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--line)}
-.settings-section:last-child{border:0}.hidden{display:none!important}
-.small{font-size:12px;color:var(--muted);line-height:1.5}
-.status{color:#d6a1ff;min-height:20px;margin-top:12px;font-size:13px}
-.adbox{text-align:center;overflow:hidden;min-height:55px}.adtitle{font-size:10px;color:var(--muted);margin-bottom:7px}
-.adbox iframe{max-width:100%}.badge{font-size:10px;color:#d5a6ff;background:#302044;padding:5px 8px;border-radius:20px}
-.profile-screen{position:fixed;inset:0;z-index:100;background:#090611;display:grid;place-items:center;padding:20px}
-.profile-box{width:min(420px,100%);text-align:center}
-.profile-box h1{font-size:22px;margin:32px 0 20px}
-.profile-option{width:100%;padding:18px;margin:7px 0;border-radius:14px;background:#211633;color:#fff;border:1px solid #45315b;text-align:left;font-weight:bold}
-@media(max-width:650px){main{padding:11px}.row{grid-template-columns:1fr}.hero h1{font-size:24px}.list{max-height:55vh}}
+:root{--bg:#090611;--card:#171023;--line:#342344;--purple:#9146ed;--pink:#d64cff;--text:#fff;--muted:#aaa0b9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif;padding-bottom:75px}
+header{position:sticky;top:0;background:#100a1b;padding:16px;border-bottom:1px solid var(--line);z-index:2}
+.brand{font-size:22px;font-weight:bold}.brand span{color:var(--pink)}
+main{max-width:800px;margin:auto;padding:15px}
+.page{display:none}.page.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;margin:12px 0}
+.hero{background:linear-gradient(130deg,#35105e,#171026 70%,#09263b);padding:22px;border-radius:16px}
+h1{font-size:25px;margin:0 0 8px}h2{font-size:18px;margin:0 0 14px}
+p,.muted{color:var(--muted);line-height:1.5}
+button,input{font:inherit}
+button{border:0;border-radius:9px;padding:11px 14px;cursor:pointer;color:white;background:#30223f}
+button.primary{background:var(--purple);font-weight:bold}
+input{width:100%;padding:12px;border-radius:9px;border:1px solid #45315b;background:#0b0812;color:white;margin:8px 0}
+.item{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}.name{flex:1;overflow-wrap:anywhere}
+.star{background:none;color:#ffd45c;font-size:20px;padding:5px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#100a1b;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 2px}
+nav button{background:none;color:#aaa0b9;padding:7px 4px;font-size:11px}
+nav button.active{color:#dda1ff}
+nav span{display:block;font-size:19px;margin-bottom:3px}
+video{width:100%;background:#000;border-radius:10px}
+.status{color:#d5a0ff;font-size:13px;min-height:18px}
+@media(min-width:600px){nav{left:50%;transform:translateX(-50%);width:min(800px,100%);border-radius:14px 14px 0 0}}
 </style>
 </head>
 <body>
-<div id="profileScreen" class="profile-screen">
-<div class="profile-box">
-<div class="brand">STREAM<span>PLAY+</span></div>
-<h1>Quem vai assistir?</h1>
-<button class="profile-option" onclick="selectProfile('adult')">👤 Perfil principal</button>
-<button class="profile-option" onclick="selectProfile('kids')">🧒 Perfil infantil</button>
-</div>
-</div>
-<header><div class="brand">STREAM<span>PLAY+</span></div><button class="iconbtn" onclick="navigate('settings')" aria-label="Configurações">⚙</button></header>
+<header><div class="brand">STREAM<span>PLAY+</span></div></header>
+
 <main>
-<section class="page active" id="page-home">
-<div class="hero"><h1>Seu entretenimento.<br><strong>Do seu jeito.</strong></h1><p>TV ao vivo, filmes e séries em um só lugar.</p><button class="primary" onclick="navigate('live')">Assistir agora ▶</button></div>
-<div class="stats"><div class="stat"><b id="countLive">0</b><span>Canais</span></div><div class="stat"><b id="countMovies">0</b><span>Filmes</span></div><div class="stat"><b id="countSeries">0</b><span>Séries</span></div></div>
-<div class="section-head"><h2>Continuar assistindo</h2></div><div class="card" id="recentBox"><div class="empty">Seu histórico aparecerá aqui.</div></div>
-<div class="card adbox"><div class="adtitle">PUBLICIDADE</div><div id="ad1"><script>var atOptions={'key':'fa08f58745eb07d27edbcd78ce349263','format':'iframe','height':50,'width':320,'params':{}};</script><script data-cfasync="false" src="https://bancadeltempoidea.org/22/fa08f58745eb07d27edbcd78ce349263"></script></div></div>
-<div class="card adbox"><div class="adtitle">PUBLICIDADE</div><div id="ad2"><script data-cfasync="false" src="https://bancadeltempoidea.org/14/33871ed0e31464fbb9adc6a94b4b1e42"></script></div></div>
-</section>
-<section class="page" id="page-live"><div class="section-head"><h2>TV ao vivo</h2><span class="badge" id="liveBadge">0 canais</span></div><input class="search" id="searchLive" placeholder="Pesquisar canais..." oninput="renderCategory('live')"><div class="tabbar" id="liveCategories"></div><div class="card" id="liveList"><div class="empty">Adicione uma playlist nas configurações.</div></div></section>
-<section class="page" id="page-movies"><div class="section-head"><h2>Filmes</h2><span class="badge" id="movieBadge">0 filmes</span></div><input class="search" id="searchMovies" placeholder="Pesquisar filmes..." oninput="renderCategory('movie')"><div class="tabbar" id="movieCategories"></div><div class="card" id="movieList"><div class="empty">Nenhum filme carregado.</div></div></section>
-<section class="page" id="page-series"><div class="section-head"><h2>Séries</h2><span class="badge" id="seriesBadge">0 séries</span></div><input class="search" id="searchSeries" placeholder="Pesquisar séries..." oninput="renderCategory('series')"><div class="tabbar" id="seriesCategories"></div><div class="card" id="seriesList"><div class="empty">Nenhuma série carregada.</div></div></section>
-<section class="page" id="page-favorites"><div class="section-head"><h2>Meus favoritos</h2></div><div class="card" id="favoriteList"><div class="empty">Seus favoritos aparecerão aqui.</div></div></section>
-html
-<section class="page" id="page-player">
-<div class="section-head"><h2>Reprodutor</h2></div>
-<div class="card">
-<div class="player-actions">
-<button class="secondary" onclick="navigate(lastPage)">← Voltar</button>
-<button class="secondary" onclick="toggleCurrentFavorite()">☆ Favoritar</button>
-<button class="secondary" onclick="castTV()">▣)) Transmitir</button>
-</div>
-<video id="video" controls playsinline webkit-playsinline></video>
-<h3 id="playerTitle">Selecione um conteúdo.</h3>
-<div class="small" id="playerInfo"></div>
-</div>
-</section>
+  <section class="page active" id="home">
+    <div class="hero">
+      <h1>Seu entretenimento.<br>Do seu jeito.</h1>
+      <p>TV, filmes e séries em um só lugar.</p>
+      <button class="primary" onclick="go('tv')">Explorar conteúdos</button>
+    </div>
+    <div class="card">
+      <h2>Comece por aqui</h2>
+      <p>Importe uma playlist M3U em Configurações para organizar seus conteúdos.</p>
+      <button onclick="go('settings')">Abrir configurações</button>
+    </div>
+  </section>
 
-<section class="page" id="page-settings">
-<div class="section-head"><h2>Configurações</h2></div>
-<div class="card">
-<div class="settings-section">
-<h3>👤 Perfil</h3>
-<p id="currentProfileLabel">Perfil atual</p>
-<button class="secondary" onclick="showProfiles()">Trocar perfil</button>
-</div>
+  <section class="page" id="tv">
+    <h2>TV ao vivo</h2>
+    <input id="search-tv" placeholder="Buscar canais..." oninput="render('tv')">
+    <div class="card" id="list-tv"></div>
+  </section>
 
-<div class="settings-section">
-<h3>📡 Playlist M3U</h3>
-<label>Nome da playlist</label>
-<input id="m3uName" placeholder="Minha lista">
-<label>URL da playlist M3U / M3U8</label>
-<input id="m3uURL" placeholder="https://servidor.com/lista.m3u">
-<div class="actions"><button class="primary" onclick="addM3U()">Adicionar playlist</button></div>
-<label>Ou importar arquivo M3U / M3U8</label>
-<input id="playlistFile" type="file" accept=".m3u,.m3u8">
-<div class="actions"><button class="secondary" onclick="importM3UFile()">Importar arquivo</button></div>
-<div id="connectionStatus" class="status"></div>
-</div>
+  <section class="page" id="movies">
+    <h2>Filmes</h2>
+    <input id="search-movies" placeholder="Buscar filmes..." oninput="render('movies')">
+    <div class="card" id="list-movies"></div>
+  </section>
 
-<div class="settings-section">
-<h3>📚 Minhas playlists</h3>
-<div id="playlistManager"><div class="empty">Nenhuma lista adicionada.</div></div>
-</div>
+  <section class="page" id="series">
+    <h2>Séries</h2>
+    <input id="search-series" placeholder="Buscar séries..." oninput="render('series')">
+    <div class="card" id="list-series"></div>
+  </section>
 
-<div class="settings-section">
-<h3>Reprodução</h3>
-<label for="autoplay">Início dos vídeos</label>
-<select id="autoplay">
-<option value="1">Reproduzir automaticamente</option>
-<option value="0">Iniciar manualmente</option>
-</select>
-</div>
+  <section class="page" id="favorites">
+    <h2>Favoritos</h2>
+    <div class="card" id="list-favorites"></div>
+  </section>
 
-<div class="settings-section">
-<h3>ℹ Sobre</h3>
-<p class="small">StreamPlay+ é um reprodutor. Use somente listas e serviços aos quais você tenha autorização de acesso.</p>
-</div>
-</div>
-</section>
+  <section class="page" id="player">
+    <h2 id="playing-title">Reprodutor</h2>
+    <div class="card"><video id="video" controls playsinline></video></div>
+    <button onclick="go(previousPage)">← Voltar</button>
+  </section>
+
+  <section class="page" id="settings">
+    <h2>Configurações</h2>
+    <div class="card">
+      <h2>Importar playlist</h2>
+      <p>Selecione um arquivo M3U ou M3U8 do seu dispositivo.</p>
+      <input type="file" id="file" accept=".m3u,.m3u8">
+      <button class="primary" onclick="importFile()">Importar arquivo</button>
+      <div class="status" id="status"></div>
+    </div>
+    <div class="card">
+      <h2>Sobre</h2>
+      <p>StreamPlay+ é um reprodutor. Use apenas playlists e serviços aos quais você tenha autorização de acesso.</p>
+    </div>
+  </section>
 </main>
 
-<nav class="bottom-nav">
-<button class="navbtn active" data-page="home" onclick="navigate('home')"><span class="ico">⌂</span>Início</button>
-<button class="navbtn" data-page="live" onclick="navigate('live')"><span class="ico">▣</span>TV</button>
-<button class="navbtn" data-page="movies" onclick="navigate('movies')"><span class="ico">🎬</span>Filmes</button>
-<button class="navbtn" data-page="series" onclick="navigate('series')"><span class="ico">▤</span>Séries</button>
-<button class="navbtn" data-page="favorites" onclick="navigate('favorites')"><span class="ico">☆</span>Favoritos</button>
+<nav>
+  <button class="active" data-page="home" onclick="go('home')"><span>⌂</span>Início</button>
+  <button data-page="tv" onclick="go('tv')"><span>▣</span>TV</button>
+  <button data-page="movies" onclick="go('movies')"><span>🎬</span>Filmes</button>
+  <button data-page="series" onclick="go('series')"><span>▤</span>Séries</button>
+  <button data-page="favorites" onclick="go('favorites')"><span>☆</span>Favoritos</button>
+  <button data-page="settings" onclick="go('settings')"><span>⚙</span>Ajustes</button>
 </nav>
 
 <script>
-"use strict";
+const content={tv:[],movies:[],series:[]};
+const favorites=new Set(JSON.parse(localStorage.getItem("sp_favorites")||"[]"));
+let previousPage="home", currentItem=null;
 
-const $ = id => document.getElementById(id);
-const catalog = {live:[], movie:[], series:[]};
-let selectedCategory = {live:"all", movie:"all", series:"all"};
-let activeProfile = localStorage.getItem("sp_profile") || null;
-let currentItem = null;
-let currentPlaylist = localStorage.getItem("sp_currentPlaylist") || null;
-let currentPage = "home";
-let lastPage = "home";
-let favoriteIds = new Set(readJSON("sp_favorites", []));
-let history = readJSON("sp_history", []);
-let playlists = readJSON("sp_playlists", []);
-
-function readJSON(key, fallback) {
-  try {
-    return JSON.parse(localStorage.getItem(key) || "null") ?? fallback;
-  } catch (error) {
-    return fallback;
-  }
+function go(page){
+  if(page==="player") previousPage=document.querySelector(".page.active").id;
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===page));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  if(page==="favorites") renderFavorites();
+  window.scrollTo(0,0);
 }
 
-function message(text) {
-  $("connectionStatus").textContent = text;
-}
-
-function selectProfile(profile) {
-  activeProfile = profile;
-  localStorage.setItem("sp_profile", profile);
-  $("profileScreen").classList.add("hidden");
-  $("currentProfileLabel").textContent =
-    profile === "kids" ? "Perfil infantil" : "Perfil principal";
-  updateCatalog();
-  renderHome();
-  renderFavorites();
-}
-
-function showProfiles() {
-  $("profileScreen").classList.remove("hidden");
-}
-
-function navigate(page) {
-  const target = $("page-" + page);
-  if (!target) return;
-  if (page === "player") lastPage = currentPage;
-  currentPage = page;
-  document.querySelectorAll(".page").forEach(section =>
-    section.classList.remove("active")
-  );
-  target.classList.add("active");
-  document.querySelectorAll(".navbtn").forEach(button =>
-    button.classList.toggle("active", button.dataset.page === page)
-  );
-  if (page === "home") renderHome();
-  if (page === "favorites") renderFavorites();
-  window.scrollTo(0, 0);
-}
- function normalizeId(item) {
-  return String(item.stream_id || item.series_id || item.id || item.url || item.name);
-}
-
-function isFavorite(item) {
-  return favoriteIds.has(normalizeId(item));
-}
-
-function isKidsContent(item) {
-  const text = [item.name, item.group, item.category_name, item.genre, item.category, item.title]
-    .filter(Boolean).join(" ")
-    .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-
-  return /\b(infantil|kids?|criancas|desenhos?|cartoon|animacao|educativo|disney|nick(elodeon)?|gloob|baby)\b/.test(text);
-}
-
-function visibleItems(items) {
-  return activeProfile === "kids" ? items.filter(isKidsContent) : items;
-}
-
-function saveFavorites() {
-  localStorage.setItem("sp_favorites", JSON.stringify([...favoriteIds]));
-}
-
-function toggleFavorite(item) {
-  const id = normalizeId(item);
-  if (favoriteIds.has(id)) favoriteIds.delete(id);
-  else favoriteIds.add(id);
-  saveFavorites();
-  renderFavorites();
-}
-
-function toggleCurrentFavorite() {
-  if (currentItem) toggleFavorite(currentItem);
-}
-
-function saveHistory(item) {
-  history = history.filter(entry => normalizeId(entry) !== normalizeId(item));
-  history.unshift(item);
-  history = history.slice(0, 10);
-  localStorage.setItem("sp_history", JSON.stringify(history));
-  renderHome();
-}
-
-function makeItem(item) {
-  const row = document.createElement("div");
-  row.className = "item";
-
-  const icon = document.createElement("div");
-  icon.className = "item-icon";
-
-  if (item.logo || item.stream_icon) {
-    const image = document.createElement("img");
-    image.src = item.logo || item.stream_icon;
-    image.alt = "";
-    image.onerror = () => image.remove();
-    icon.appendChild(image);
-  } else {
-    icon.textContent = "▶";
-  }
-
-  const name = document.createElement("div");
-  name.className = "item-name";
-  name.textContent = item.name || item.title || "Sem nome";
-
-  const detail = document.createElement("small");
-  detail.textContent = item.group || item.category_name || "StreamPlay+";
-  name.appendChild(detail);
-
-  const star = document.createElement("button");
-  star.className = "star";
-  star.textContent = isFavorite(item) ? "★" : "☆";
-  star.setAttribute("aria-label", "Favoritar");
-  star.onclick = event => {
-    event.stopPropagation();
-    toggleFavorite(item);
-    star.textContent = isFavorite(item) ? "★" : "☆";
-  };
-
-  row.append(icon, name, star);
-  row.onclick = () => playItem(item);
-  return row;
-}
-
-function renderHome() {
-  $("countLive").textContent = visibleItems(catalog.live).length;
-  $("countMovies").textContent = visibleItems(catalog.movie).length;
-  $("countSeries").textContent = visibleItems(catalog.series).length;
-
-  const box = $("recentBox");
-  box.innerHTML = "";
-  const recent = visibleItems(history).slice(0, 4);
-
-  if (!recent.length) {
-    box.innerHTML = '<div class="empty">Seu histórico aparecerá aqui.</div>';
-    return;
-  }
-  recent.forEach(item => box.appendChild(makeItem(item)));
-}
-
-function renderCategories(kind) {
-  const ids = {
-    live: "liveCategories",
-    movie: "movieCategories",
-    series: "seriesCategories"
-  };
-  const box = $(ids[kind]);
-  box.innerHTML = "";
-
-  const categories = ["all", ...new Set(
-    visibleItems(catalog[kind]).map(item => item.group || item.category_name || "Outros")
-  )];
-
-  if (!categories.includes(selectedCategory[kind])) selectedCategory[kind] = "all";
-
-  categories.forEach(category => {
-    const button = document.createElement("button");
-    button.className = selectedCategory[kind] === category ? "primary active" : "secondary";
-    button.textContent = category === "all" ? "Todas" : category;
-    button.onclick = () => {
-      selectedCategory[kind] = category;
-      renderCategories(kind);
-      renderCategory(kind);
-    };
-    box.appendChild(button);
-  });
-}
-
-function renderCategory(kind) {
-  const ids = {
-    live: ["searchLive", "liveList"],
-    movie: ["searchMovies", "movieList"],
-    series: ["searchSeries", "seriesList"]
-  };
-  const [searchId, listId] = ids[kind];
-  const query = $(searchId).value.trim().toLowerCase();
-  const box = $(listId);
-  const category = selectedCategory[kind];
-
-  const results = visibleItems(catalog[kind]).filter(item => {
-    const name = (item.name || item.title || "").toLowerCase();
-    const group = item.group || item.category_name || "Outros";
-    return name.includes(query) && (category === "all" || group === category);
-  });
-
-  box.innerHTML = "";
-  if (!results.length) {
-    box.innerHTML = '<div class="empty">Nenhum conteúdo encontrado.</div>';
-    return;
-  }
-  results.forEach(item => box.appendChild(makeItem(item)));
-}
-
-function updateCatalog() {
-  ["live", "movie", "series"].forEach(kind => {
-    renderCategories(kind);
-    renderCategory(kind);
-  });
-
-  $("liveBadge").textContent = visibleItems(catalog.live).length + " canais";
-  $("movieBadge").textContent = visibleItems(catalog.movie).length + " filmes";
-  $("seriesBadge").textContent = visibleItems(catalog.series).length + " séries";
-  renderHome();
-}
-
-function setCatalog(data) {
-  catalog.live = data.live || [];
-  catalog.movie = data.movie || [];
-  catalog.series = data.series || [];
-  selectedCategory = {live:"all", movie:"all", series:"all"};
-  updateCatalog();
-}
-
-function renderFavorites() {
-  const box = $("favoriteList");
-  box.innerHTML = "";
-
-  const allItems = [
-    ...catalog.live, ...catalog.movie, ...catalog.series, ...history
-  ];
-  const unique = [...new Map(
-    visibleItems(allItems)
-      .filter(isFavorite)
-      .map(item => [normalizeId(item), item])
-  ).values()];
-
-  if (!unique.length) {
-    box.innerHTML = '<div class="empty">Nenhum favorito adicionado.</div>';
-    return;
-  }
-  unique.forEach(item => box.appendChild(makeItem(item)));
-}
-
-function parseM3U(text) {
-  const lines = text.split(/\r?\n/);
-  const items = [];
-  let current = null;
-
-  for (const rawLine of lines) {
-    const line = rawLine.trim();
-
-    if (line.startsWith("#EXTINF")) {
-      const name = line.split(",").pop().trim() || "Sem nome";
-      const logo = (line.match(/tvg-logo="([^"]*)"/i) || [])[1] || "";
-      const group = (line.match(/group-title="([^"]*)"/i) || [])[1] || "Outros";
-      current = {name, logo, group};
-    } else if (line && !line.startsWith("#") && current) {
-      current.url = line;
-      current.id = line;
-      items.push(current);
-      current = null;
+function parsePlaylist(text){
+  const lines=text.split(/\r?\n/);
+  const items=[];let entry=null;
+  for(const raw of lines){
+    const line=raw.trim();
+    if(line.startsWith("#EXTINF")){
+      const name=line.split(",").pop().trim()||"Sem nome";
+      const group=(line.match(/group-title="([^"]*)"/i)||[])[1]||"";
+      entry={name,group};
+    }else if(line&&!line.startsWith("#")&&entry){
+      entry.url=line;
+      const type=(entry.group+" "+entry.name+" "+line).toLowerCase();
+      if(/série|serie|series|epis[oó]dio|temporada/.test(type)) content.series.push(entry);
+      else if(/filme|movie|cinema|vod/.test(type)||/\.(mp4|mkv|avi)(\?|$)/i.test(line)) content.movies.push(entry);
+      else content.tv.push(entry);
+      entry=null;
     }
   }
-  return items;
 }
 
-function classifyM3U(items) {
-  const result = {live:[], movie:[], series:[]};
-
-  items.forEach(item => {
-    const text = (item.group + " " + item.name + " " + item.url).toLowerCase();
-
-    if (/series|série|temporada|epis[oó]dio/.test(text)) {
-      result.series.push(item);
-    } else if (/movie|filme|vod|cinema/.test(text) || /\.(mp4|mkv|avi)(\?|$)/i.test(item.url)) {
-      result.movie.push(item);
-    } else {
-      result.live.push(item);
-    }
-  });
-  return result;
-}
-
-function savePlaylists() {
-  try {
-    localStorage.setItem("sp_playlists", JSON.stringify(playlists));
-    localStorage.setItem("sp_currentPlaylist", currentPlaylist || "");
-  } catch (error) {
-    message("Não foi possível salvar: o armazenamento do navegador está cheio.");
-  }
-  renderPlaylistManager();
-}
- function renderPlaylistManager() {
-  const box = $("playlistManager");
-  box.innerHTML = "";
-
-  if (!playlists.length) {
-    box.innerHTML = '<div class="empty">Nenhuma lista adicionada.</div>';
-    return;
-  }
-
-  playlists.forEach((playlist, index) => {
-    const row = document.createElement("div");
-    row.className = "item";
-
-    const name = document.createElement("div");
-    name.className = "item-name";
-    name.textContent = playlist.name || `Playlist ${index + 1}`;
-
-    const load = document.createElement("button");
-    load.className = "secondary";
-    load.textContent = playlist.id === currentPlaylist ? "Selecionada" : "Usar";
-    load.onclick = () => {
-      currentPlaylist = playlist.id;
-      setCatalog(playlist.catalog);
-      savePlaylists();
-      message("Playlist selecionada.");
-    };
-
-    const remove = document.createElement("button");
-    remove.className = "secondary";
-    remove.textContent = "Excluir";
-    remove.onclick = () => {
-      playlists.splice(index, 1);
-      if (playlist.id === currentPlaylist) {
-        currentPlaylist = playlists[0]?.id || null;
-        setCatalog(playlists[0]?.catalog || {live:[], movie:[], series:[]});
-      }
-      savePlaylists();
-    };
-
-    row.append(name, load, remove);
-    box.appendChild(row);
-  });
-}
-
-function addPlaylist(name, text) {
-  const items = parseM3U(text);
-  if (!items.length) {
-    message("Não encontrei canais nessa playlist. Confira o arquivo ou endereço.");
-    return;
-  }
-
-  const playlist = {
-    id: String(Date.now()),
-    name: name || "Minha playlist",
-    catalog: classifyM3U(items)
+function importFile(){
+  const file=document.getElementById("file").files[0];
+  const status=document.getElementById("status");
+  if(!file){status.textContent="Selecione um arquivo primeiro.";return}
+  const reader=new FileReader();
+  reader.onload=()=>{
+    content.tv=[];content.movies=[];content.series=[];
+    parsePlaylist(String(reader.result||""));
+    renderAll();
+    status.textContent=`Playlist importada: ${content.tv.length+content.movies.length+content.series.length} itens.`;
   };
-
-  playlists.push(playlist);
-  currentPlaylist = playlist.id;
-  setCatalog(playlist.catalog);
-  savePlaylists();
-  message(`Playlist carregada: ${items.length} itens.`);
-}
-
-async function addM3U() {
-  const name = $("m3uName").value.trim() || "Minha playlist";
-  const url = $("m3uURL").value.trim();
-
-  if (!url) {
-    message("Digite o endereço da playlist.");
-    return;
-  }
-
-  message("Carregando playlist...");
-
-  try {
-    const response = await fetch(url);
-    if (!response.ok) throw new Error("Resposta HTTP " + response.status);
-    const text = await response.text();
-    addPlaylist(name, text);
-  } catch (error) {
-    message("Não consegui carregar essa URL. Ela pode bloquear o acesso pelo navegador (CORS). Tente importar o arquivo M3U.");
-  }
-}
-
-function importM3UFile() {
-  const file = $("playlistFile").files[0];
-  if (!file) {
-    message("Selecione um arquivo M3U ou M3U8 primeiro.");
-    return;
-  }
-
-  const reader = new FileReader();
-  reader.onload = () => addPlaylist(file.name, String(reader.result || ""));
-  reader.onerror = () => message("Não consegui ler esse arquivo.");
+  reader.onerror=()=>status.textContent="Não foi possível ler o arquivo.";
   reader.readAsText(file);
 }
 
-function playItem(item) {
-  if (!item || !item.url) {
-    message("Esse item não tem um endereço de reprodução.");
-    return;
-  }
-
-  currentItem = item;
-  $("playerTitle").textContent = item.name || item.title || "Reproduzindo";
-  $("playerInfo").textContent = item.group || item.category_name || "";
-  $("video").src = item.url;
-  $("video").load();
-  saveHistory(item);
-  navigate("player");
-
-  if ($("autoplay").value !== "0") {
-    $("video").play().catch(() => {
-      $("playerInfo").textContent += " — toque em ▶ para iniciar.";
-    });
-  }
+function render(type){
+  const search=document.getElementById("search-"+type)?.value.toLowerCase()||"";
+  const box=document.getElementById("list-"+type);
+  const items=content[type].filter(x=>x.name.toLowerCase().includes(search));
+  box.innerHTML="";
+  if(!items.length){box.innerHTML='<p class="muted">Nenhum conteúdo encontrado.</p>';return}
+  items.forEach(item=>box.appendChild(makeRow(item)));
 }
 
-function castTV() {
-  const video = $("video");
-  if (video.webkitShowPlaybackTargetPicker) {
-    video.webkitShowPlaybackTargetPicker();
-  } else {
-    $("playerInfo").textContent = "A transmissão depende do suporte do navegador e do dispositivo.";
-  }
+function makeRow(item){
+  const row=document.createElement("div");row.className="item";
+  const name=document.createElement("div");name.className="name";
+  name.textContent=item.name+(item.group?" — "+item.group:"");
+  name.onclick=()=>play(item);
+  const star=document.createElement("button");star.className="star";
+  star.textContent=favorites.has(item.url)?"★":"☆";
+  star.onclick=()=>{
+    favorites.has(item.url)?favorites.delete(item.url):favorites.add(item.url);
+    localStorage.setItem("sp_favorites",JSON.stringify([...favorites]));
+    star.textContent=favorites.has(item.url)?"★":"☆";
+  };
+  row.append(name,star);return row;
 }
 
-function restorePlaylist() {
-  renderPlaylistManager();
-
-  const selected = playlists.find(item => item.id === currentPlaylist);
-  if (selected) setCatalog(selected.catalog);
-  else if (playlists.length) {
-    currentPlaylist = playlists[0].id;
-    setCatalog(playlists[0].catalog);
-  } else {
-    updateCatalog();
-  }
+function renderFavorites(){
+  const box=document.getElementById("list-favorites");box.innerHTML="";
+  const items=[...content.tv,...content.movies,...content.series].filter(x=>favorites.has(x.url));
+  if(!items.length){box.innerHTML='<p class="muted">Seus favoritos aparecerão aqui.</p>';return}
+  items.forEach(item=>box.appendChild(makeRow(item)));
 }
 
-function init() {
-  $("currentProfileLabel").textContent =
-    activeProfile === "kids" ? "Perfil infantil" : "Perfil principal";
+function renderAll(){["tv","movies","series"].forEach(render);renderFavorites()}
 
-  if (activeProfile) $("profileScreen").classList.add("hidden");
-
-  $("autoplay").value = localStorage.getItem("sp_autoplay") || "1";
-  $("autoplay").addEventListener("change", event =>
-    localStorage.setItem("sp_autoplay", event.target.value)
-  );
-
-  restorePlaylist();
-  renderHome();
-  renderFavorites();
+function play(item){
+  if(!item.url)return;
+  currentItem=item;
+  document.getElementById("playing-title").textContent=item.name;
+  const video=document.getElementById("video");
+  video.src=item.url;video.load();
+  go("player");
+  video.play().catch(()=>{});
 }
-
-init();
 </script>
 </body>
 </html>
