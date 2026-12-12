@@ -108,13 +108,31 @@ function deletePlaylist(id){if(!confirm("Excluir esta playlist do StreamPlay?"))
 async function addM3U(){let url=$("m3uURL").value.trim();if(!url)return message("Informe o endereço da playlist.");if(!/^https?:\/\//i.test(url))return message("Informe um endereço HTTP ou HTTPS válido.");message("Baixando playlist...");try{let r=await fetch(url);if(!r.ok)throw Error("Servidor respondeu "+r.status);let txt=await r.text();let data=classifyM3U(parseM3U(txt));if(!Object.values(data).some(a=>a.length))throw Error("Nenhum conteúdo M3U reconhecido.");let p={id:"p"+Date.now(),name:$("m3uName").value.trim()||"Playlist M3U",type:"m3u",url,cache:data,loadedAt:Date.now()};playlists.push(p);currentPlaylist=p.id;savePlaylists();setCatalog(data);$("m3uURL").value="";message("Playlist carregada e salva.");navigate("home")}catch(e){message(e.message+" Verifique o link e se o servidor permite acesso CORS pelo navegador.")}}
 async function importM3UFile(){let f=$("playlistFile").files[0];if(!f)return message("Escolha um arquivo M3U ou M3U8.");message("Importando arquivo...");try{let data=classifyM3U(parseM3U(await f.text()));if(!Object.values(data).some(a=>a.length))throw Error("Nenhum conteúdo M3U reconhecido.");let p={id:"p"+Date.now(),name:$("fileName").value.trim()||f.name,type:"file",cache:data,loadedAt:Date.now()};playlists.push(p);currentPlaylist=p.id;savePlaylists();setCatalog(data);$("playlistFile").value="";message("Arquivo importado com sucesso.");navigate("home")}catch(e){message(e.message)}}
 async function xtreamRequest(server,user,pass,params){
- let base=server.trim().replace(/\/+$/,"" );
- base=base.replace(/\/player_api\.php$/i,"");
- const u=base+"/player_api.php?username="+encodeURIComponent(user)+"&password="+encodeURIComponent(pass)+(params?"&"+params:"");
+ let base=server.trim().replace(/\/+$/,"").replace(/\/player_api\.php$/i,"");
+ // No aplicativo Android, usa a ponte nativa para evitar o bloqueio CORS do navegador.
+ if(window.StreamPlayNative && typeof window.StreamPlayNative.post === "function"){
+  const query={};
+  if(params){new URLSearchParams(params).forEach((value,key)=>{query[key]=value;});}
+  let raw=window.StreamPlayNative.post(base,user,pass,JSON.stringify(query));
+  let data;
+  try{data=JSON.parse(raw);}catch(e){throw Error("Resposta inválida do servidor Xtream.");}
+  if(data && data.__streamplay_error)throw Error(data.__streamplay_error);
+  if(data && data.user_info && Number(data.user_info.auth)===0)throw Error("Usuário ou senha recusados.");
+  return data;
+ }
+ // Em navegador/GitHub Pages, depende de o provedor permitir CORS.
+ const url=base+"/player_api.php?username="+encodeURIComponent(user)+"&password="+encodeURIComponent(pass)+(params?"&"+params:"");
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
- try{const r=await fetch(u,{signal:controller.signal,cache:"no-store"});if(!r.ok)throw Error("Falha na comunicação Xtream: HTTP "+r.status);const data=await r.json();if(data&&typeof data==="object"&&!Array.isArray(data)&&data.user_info&&data.user_info.auth===0)throw Error("Usuário ou senha recusados.");return data}catch(e){if(e.name==="AbortError")throw Error("Tempo de conexão esgotado.");throw e}finally{clearTimeout(timer)}
+ try{
+  const response=await fetch(url,{signal:controller.signal,cache:"no-store"});
+  if(!response.ok)throw Error("Falha na comunicação Xtream: HTTP "+response.status);
+  const data=await response.json();
+  if(data&&data.user_info&&Number(data.user_info.auth)===0)throw Error("Usuário ou senha recusados.");
+  return data;
+ }catch(e){if(e.name==="AbortError")throw Error("Tempo de conexão esgotado.");throw e;}
+ finally{clearTimeout(timer);}
 }
-async function connectXtream(){let server=$("server").value.trim().replace(/\/+$/,""),user=$("username").value.trim(),pass=$("password").value;if(!server||!user||!pass)return message("Preencha servidor, usuário e senha.");if(!/^https?:\/\//i.test(server))return message("O servidor deve começar com http:// ou https://");message("Conectando ao servidor Xtream...");credentials={server,user,pass};try{let info=await xtreamRequest(server,user,pass,"");if(info.user_info&&info.user_info.auth===0)throw Error("Usuário ou senha recusados.");let d=await loadXtreamCatalog(server,user,pass);let p={id:"x"+Date.now(),name:"Xtream • "+user,type:"xtream",server,user,pass,cache:d,loadedAt:Date.now()};playlists.push(p);currentPlaylist=p.id;savePlaylists();setCatalog(d);message("Xtream conectado e catálogo carregado.");navigate("home")}catch(e){message("Não foi possível conectar: "+e.message+". O servidor pode bloquear CORS; nesse caso é necessário configurar o backend /api/xtream.")}}
+async function connectXtream(){let server=$("server").value.trim().replace(/\/+$/,""),user=$("username").value.trim(),pass=$("password").value;if(!server||!user||!pass)return message("Preencha servidor, usuário e senha.");if(!/^https?:\/\//i.test(server))return message("O servidor deve começar com http:// ou https://");message("Conectando ao servidor Xtream...");credentials={server,user,pass};try{let info=await xtreamRequest(server,user,pass,"");if(info.user_info&&info.user_info.auth===0)throw Error("Usuário ou senha recusados.");let d=await loadXtreamCatalog(server,user,pass);let p={id:"x"+Date.now(),name:"Xtream • "+user,type:"xtream",server,user,pass,cache:d,loadedAt:Date.now()};playlists.push(p);currentPlaylist=p.id;savePlaylists();setCatalog(d);message("Xtream conectado e catálogo carregado.");navigate("home")}catch(e){message("Não foi possível conectar: "+e.message+(window.StreamPlayNative?"":". No navegador, o servidor precisa permitir CORS."))}}
 async function loadXtreamCatalog(server,user,pass){
  const actions=["get_live_streams","get_vod_streams","get_series"];
  const results=await Promise.allSettled(actions.map(a=>xtreamRequest(server,user,pass,"action="+a)));
