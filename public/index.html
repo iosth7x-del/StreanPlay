@@ -17,7 +17,7 @@ button,input,select{font:inherit}button{cursor:pointer;color:inherit}.wrap{width
 .contentgrid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px}.glass{border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#100e2bdc,#080c20e8);box-shadow:0 0 20px #682aff17;padding:15px;min-width:0}.playerbox{background:#02030a;border:1px solid #493b79;border-radius:13px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center;position:relative}.playerbox video{width:100%;height:100%;object-fit:contain;background:#000}.playerplaceholder{text-align:center;color:#9289b2;padding:20px}.playerplaceholder b{display:block;color:#e9dcff;font-size:17px;margin-bottom:7px}.playerbar{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:12px 0 0;flex-wrap:wrap}.now{font-size:13px;color:#c9b9ff}.search{margin-bottom:10px}.itemlist{display:grid;gap:7px;max-height:540px;overflow:auto}.mediaitem{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:9px;border-radius:10px;border:1px solid #302650;background:#0b0c22;color:#eee8ff}.mediaitem:hover,.mediaitem.selected{border-color:#a65aff;background:#241447}.mediaitem img{width:48px;height:58px;object-fit:cover;border-radius:6px;background:#1c1739}.mediaitem .noimg{width:48px;height:58px;display:grid;place-items:center;border-radius:6px;background:#1c1739;color:#a98bff}.mediaitem strong{display:block;font-size:12px;line-height:1.35}.mediaitem small{display:block;color:#9f96bb;font-size:10px;margin-top:4px}.moviesgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:12px}.poster{border:1px solid #35285d;border-radius:12px;overflow:hidden;background:#0b0c22;text-align:left;padding:0}.poster img,.poster .noimg{width:100%;aspect-ratio:2/3;object-fit:cover;display:grid;place-items:center;background:#1b1538;color:#bda3ff}.poster strong{display:block;padding:9px;font-size:12px;line-height:1.35}.detail{display:none;margin-top:14px;padding:14px;border:1px solid #523b80;border-radius:13px;background:#0a0c22}.detail.show{display:block}.detail h3{margin:0 0 7px}.detail p{font-size:12px;color:#b6accf;line-height:1.5}.detail button{margin-top:6px}.subtabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.subtabs button{padding:8px 11px;border:1px solid #49376f;background:#13102d;border-radius:9px}.subtabs button.active{border-color:#b45aff;background:#38205f}.loading{padding:20px;text-align:center;color:#c4b1ff}.errorline{color:#ffb7d7;font-size:12px;line-height:1.5}.footer{text-align:center;color:#77718f;font-size:11px;margin-top:25px}
 @media(max-width:760px){.contentgrid{grid-template-columns:1fr}.options{grid-template-columns:repeat(2,1fr)}.playlist{align-items:flex-start;flex-direction:column}.p-actions{width:100%}.p-actions button{flex:1}.apphead{align-items:flex-start}.playerbar{align-items:flex-start}}@media(max-width:480px){.wrap{width:calc(100% - 20px);padding-top:15px}.status{font-size:10px;padding:8px}.actions{flex-direction:column}.moviesgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<script src="hls.min.js"></script>
 </head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">▶</div><span>StreamPlay+</span></div><div class="status"><i></i> CENTRAL DE PLAYLISTS</div></header>
@@ -49,68 +49,465 @@ button,input,select{font:inherit}button{cursor:pointer;color:inherit}.wrap{width
 </main>
 <script>
 (()=>{
+"use strict";
 const $=id=>document.getElementById(id),fields=$('fields'),form=$('playlistForm'),notice=$('notice'),list=$('playlistList');
 let mode='xtream',pickedFile=null,playlists=[],active=null,hls=null,items={live:[],movies:[],series:[]},categories={live:[],movies:[],series:[]},currentSeries=null;
+
 try{playlists=JSON.parse(localStorage.getItem('streamplay_playlists')||'[]')}catch{playlists=[]}
+
 const templates={
 xtream:`<div class="field"><label>Nome da playlist</label><input name="name" placeholder="Ex.: Minha TV"></div><div class="field"><label>URL do servidor</label><input name="server" placeholder="http://servidor:porta" required></div><div class="field"><label>Usuário</label><input name="username" autocomplete="username" required></div><div class="field"><label>Senha</label><input name="password" type="password" autocomplete="current-password" required></div><div class="hint">Os dados são usados para consultar a API Xtream do seu provedor.</div>`,
-m3u:`<div class="field"><label>Nome da playlist</label><input name="name" placeholder="Minha lista"></div><div class="field"><label>URL da lista M3U</label><input name="url" placeholder="https://servidor/lista.m3u" required></div><div class="hint">O servidor precisa permitir acesso CORS para o navegador conseguir ler a lista.</div>`,
-m3u8:`<div class="field"><label>Nome da playlist</label><input name="name" placeholder="Minha lista"></div><div class="field"><label>URL da lista M3U8</label><input name="url" placeholder="https://servidor/lista.m3u8" required></div><div class="hint">Use aqui a URL de uma playlist M3U. Arquivos .m3u8 de transmissão individual são tratados como streams, não como catálogo.</div>`,
-file:`<div class="field"><label>Nome da playlist</label><input name="name" placeholder="Lista do celular"></div><div class="field"><label>Arquivo M3U/M3U8</label><input name="file" type="file" accept=".m3u,.m3u8" required></div><div class="hint">O arquivo será lido neste dispositivo. Listas muito grandes podem ultrapassar o armazenamento local.</div>`};
+m3u:`<div class="field"><label>Nome da playlist</label><input name="name" placeholder="Minha lista"></div><div class="field"><label>URL da lista M3U</label><input name="url" placeholder="https://servidor/lista.m3u" required></div><div class="hint">Informe o endereço HTTP ou HTTPS da lista M3U.</div>`,
+m3u8:`<div class="field"><label>Nome da playlist</label><input name="name" placeholder="Minha lista"></div><div class="field"><label>URL da lista M3U8</label><input name="url" placeholder="https://servidor/lista.m3u8" required></div><div class="hint">Informe o endereço HTTP ou HTTPS da lista M3U8.</div>`,
+file:`<div class="field"><label>Nome da playlist</label><input name="name" placeholder="Lista do celular"></div><div class="field"><label>Arquivo M3U/M3U8</label><input name="file" type="file" accept=".m3u,.m3u8,audio/x-mpegurl,application/vnd.apple.mpegurl" required></div><div class="hint">O arquivo será lido neste dispositivo.</div>`};
+
 function msg(t,k='ok'){notice.textContent=t;notice.className='notice show '+k}
-function renderForm(){fields.innerHTML=templates[mode];pickedFile=null;const f=fields.querySelector('[type=file]');if(f)f.onchange=()=>pickedFile=f.files[0]||null;notice.className='notice'}
-document.querySelectorAll('.option').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('.option').forEach(x=>x.classList.toggle('active',x===b));renderForm()});
-function save(){try{localStorage.setItem('streamplay_playlists',JSON.stringify(playlists));return true}catch(e){msg('Não foi possível salvar. O armazenamento do navegador pode estar cheio.','err');return false}}
-function renderSaved(){ $('count').textContent=`${playlists.length} ${playlists.length===1?'salva':'salvas'}`;list.innerHTML='';if(!playlists.length){list.innerHTML='<div class="empty">Nenhuma playlist adicionada ainda.</div>';return}
-playlists.forEach(p=>{const row=document.createElement('div');row.className='playlist';const info=document.createElement('div'),title=document.createElement('strong'),meta=document.createElement('small');title.textContent=p.name;meta.textContent=p.type+' · '+(p.detail||'');info.append(title,meta);const actions=document.createElement('div');actions.className='p-actions';const use=document.createElement('button');use.textContent='Conectar';use.onclick=()=>connect(p);const del=document.createElement('button');del.textContent='Excluir';del.className='del';del.onclick=()=>{if(active&&active.id===p.id)stopPlayer();playlists=playlists.filter(x=>x.id!==p.id);save();renderSaved()};actions.append(use,del);row.append(info,actions);list.append(row)})}
-async function submit(e){e.preventDefault();const d=new FormData(form),name=(d.get('name')||'').trim();let p={id:Date.now(),name:name||`Playlist ${playlists.length+1}`,type:'',detail:''};
-if(mode==='xtream'){p.server=(d.get('server')||'').trim().replace(/\/+$/,'');p.username=(d.get('username')||'').trim();p.password=(d.get('password')||'').trim();if(!p.server||!p.username||!p.password)return msg('Preencha servidor, usuário e senha.','err');try{new URL(p.server)}catch{return msg('URL do servidor inválida. Inclua http:// ou https://.','err')}p.type='Xtream Codes';p.detail=p.username}
-else if(mode==='m3u'||mode==='m3u8'){p.url=(d.get('url')||'').trim();if(!p.url)return msg('Informe a URL da playlist.','err');try{new URL(p.url)}catch{return msg('URL inválida.','err')}p.type=mode.toUpperCase();p.detail=p.url}
-else{if(!pickedFile)return msg('Selecione um arquivo M3U/M3U8.','err');try{p.content=await pickedFile.text()}catch{return msg('Não foi possível ler o arquivo.','err')}if(!p.content.trimStart().startsWith('#EXTM3U'))return msg('O arquivo não possui cabeçalho #EXTM3U válido.','err');p.type='Arquivo M3U';p.detail=pickedFile.name}
-msg('Testando conexão e carregando catálogo...');$('submitBtn').disabled=true;
-try{await loadCatalog(p);playlists=playlists.filter(x=>x.id!==p.id);playlists.unshift(p);if(!save())return;form.reset();renderForm();renderSaved();showApp(p);msg('Playlist conectada e catálogo carregado!')}catch(err){msg(err.message||'Não foi possível carregar esta playlist.','err')}finally{$('submitBtn').disabled=false}}
-form.onsubmit=submit;form.onreset=()=>setTimeout(()=>{pickedFile=null;notice.className='notice'},0);
-function parseM3U(text){const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/),out=[];let meta=null;for(const raw of lines){const line=raw.trim();if(!line)continue;if(line.startsWith('#EXTINF')){const comma=line.indexOf(',');const attrs=line.slice(0,comma<0?line.length:comma);const title=comma>=0?line.slice(comma+1).trim():'Sem título';const get=k=>{const m=attrs.match(new RegExp('(?:^|\\s)'+k+'="([^"]*)"','i'));return m?m[1]:''};meta={name:title||'Sem título',logo:get('tvg-logo'),group:get('group-title')||'Sem categoria',id:get('tvg-id'),type:get('tvg-type')};}else if(!line.startsWith('#')&&meta){out.push({...meta,url:line});meta=null}}return out}
-function classifyM3U(entries){const result={live:[],movies:[],series:[]};for(const x of entries){const s=(x.name+' '+x.group+' '+x.url+' '+x.type).toLowerCase();if(/series|série|temporada|season|s\d{1,2}e\d{1,2}|epis[oó]dio/.test(s)){result.series.push(x)}else if(/movie|filme|vod|cinema/.test(s)||/\.(mp4|mkv|avi|mov)(\?|$)/i.test(x.url)){result.movies.push(x)}else result.live.push(x)}return result}
-async function fetchText(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error(`Servidor respondeu HTTP ${r.status}.`);return r.text()}
-async function xtreamRequest(p,params){const u=new URL(p.server.replace(/\/+$/,'')+'/player_api.php');u.searchParams.set('username',p.username);u.searchParams.set('password',p.password);Object.entries(params||{}).forEach(([k,v])=>u.searchParams.set(k,v));const r=await fetch(u.toString(),{cache:'no-store'});if(!r.ok)throw new Error(`API Xtream: HTTP ${r.status}.`);const data=await r.json();if(data&&data.user_info&&data.user_info.auth===0)throw new Error('Usuário ou senha recusados pelo servidor.');return data}
-async function loadCatalog(p){let result={live:[],movies:[],series:[]};if(p.type==='Xtream Codes'){
-const [lc,live,mc,movies,sc,series]=await Promise.all([
-xtreamRequest(p,{action:'get_live_categories'}),xtreamRequest(p,{action:'get_live_streams'}),
-xtreamRequest(p,{action:'get_vod_categories'}),xtreamRequest(p,{action:'get_vod_streams'}),
-xtreamRequest(p,{action:'get_series_categories'}),xtreamRequest(p,{action:'get_series'})]);
-result.live=(Array.isArray(live)?live:[]).map(x=>({id:x.stream_id,name:x.name||'Canal',logo:x.stream_icon||'',group:categoryName(lc,x.category_id),url:`${p.server}/live/${encodeURIComponent(p.username)}/${encodeURIComponent(p.password)}/${x.stream_id}.${x.container_extension||'ts'}`,raw:x}));
-result.movies=(Array.isArray(movies)?movies:[]).map(x=>({id:x.stream_id,name:x.name||'Filme',logo:x.stream_icon||'',group:categoryName(mc,x.category_id),url:`${p.server}/movie/${encodeURIComponent(p.username)}/${encodeURIComponent(p.password)}/${x.stream_id}.${x.container_extension||'mp4'}`,raw:x}));
-result.series=(Array.isArray(series)?series:[]).map(x=>({id:x.series_id,name:x.name||'Série',logo:x.cover||'',group:categoryName(sc,x.category_id),raw:x}));
-categories={live:toCats(lc),movies:toCats(mc),series:toCats(sc)};
-if(!result.live.length&&!result.movies.length&&!result.series.length)throw new Error('Conexão feita, mas o servidor não retornou canais, filmes ou séries. Confira o plano e os dados da conta.');
-}else{let text=p.content;if(!text){try{text=await fetchText(p.url)}catch(e){throw new Error('Não consegui ler a URL da playlist. Pode ser bloqueio CORS do servidor ou endereço incorreto. '+e.message)}}if(!text.trimStart().startsWith('#EXTM3U'))throw new Error('O endereço não retornou uma playlist M3U válida.');const entries=parseM3U(text);if(!entries.length)throw new Error('A playlist abriu, mas não contém itens reconhecíveis.');result=classifyM3U(entries);categories={live:catsFrom(result.live),movies:catsFrom(result.movies),series:catsFrom(result.series)}}
-items=result;return result}
+
+function renderForm(){
+  fields.innerHTML=templates[mode];
+  pickedFile=null;
+  const f=fields.querySelector('[type=file]');
+  if(f)f.onchange=()=>pickedFile=f.files[0]||null;
+  notice.className='notice';
+}
+
+document.querySelectorAll('.option').forEach(b=>b.onclick=()=>{
+  mode=b.dataset.mode;
+  document.querySelectorAll('.option').forEach(x=>x.classList.toggle('active',x===b));
+  renderForm();
+});
+
+function save(){
+  try{
+    localStorage.setItem('streamplay_playlists',JSON.stringify(playlists));
+    return true;
+  }catch(e){
+    msg('Armazenamento cheio. A lista funcionará agora, mas pode não persistir ao fechar.','err');
+    return true;
+  }
+}
+
+function renderSaved(){
+  $('count').textContent=`${playlists.length} ${playlists.length===1?'salva':'salvas'}`;
+  list.innerHTML='';
+  if(!playlists.length){
+    list.innerHTML='<div class="empty">Nenhuma playlist adicionada ainda.</div>';
+    return;
+  }
+  playlists.forEach(p=>{
+    const row=document.createElement('div');row.className='playlist';
+    const info=document.createElement('div'),title=document.createElement('strong'),meta=document.createElement('small');
+    title.textContent=p.name;
+    meta.textContent=p.type+' · '+(p.detail||'');
+    info.append(title,meta);
+    const actions=document.createElement('div');actions.className='p-actions';
+    const use=document.createElement('button');use.textContent='Conectar';use.onclick=()=>connect(p);
+    const del=document.createElement('button');del.textContent='Excluir';del.className='del';
+    del.onclick=()=>{
+      if(active&&active.id===p.id)stopPlayer();
+      playlists=playlists.filter(x=>x.id!==p.id);
+      save();renderSaved();
+    };
+    actions.append(use,del);
+    row.append(info,actions);
+    list.append(row);
+  });
+}
+
+async function xtreamRequest(p, params){
+  const base = p.server.trim().replace(/\/+$/, "").replace(/\/player_api\.php$/i, "");
+  const u = p.user || p.username;
+  const pw = p.pass || p.password;
+
+  if(window.StreamPlayNative && typeof window.StreamPlayNative.post === "function"){
+    const query = {};
+    if(params){
+      Object.entries(params).forEach(([k,v]) => query[k] = v);
+    }
+    const raw = window.StreamPlayNative.post(base, u, pw, JSON.stringify(query));
+    let data;
+    try{ data = JSON.parse(raw); }catch(e){ throw new Error("Resposta inválida do servidor Xtream."); }
+    if(data && data.__streamplay_error) throw new Error(data.__streamplay_error);
+    if(data && data.user_info && Number(data.user_info.auth) === 0) throw new Error("Usuário ou senha recusados.");
+    return data;
+  }
+
+  const payload = { server: base, username: u, password: pw, ...(params || {}) };
+  const response = await fetch("/api/xtream", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    cache: "no-store"
+  });
+
+  const text = await response.text();
+  let data;
+  try{ data = JSON.parse(text); }catch(e){ throw new Error("Resposta inválida do servidor."); }
+
+  if(!response.ok) throw new Error(data.error || "Falha na comunicação Xtream: HTTP " + response.status);
+  if(data && data.user_info && Number(data.user_info.auth) === 0) throw new Error("Usuário ou senha recusados.");
+  return data;
+}
+async function submit(e){
+  e.preventDefault();
+  const d=new FormData(form),name=(d.get('name')||'').trim();
+  let p={id:Date.now(),name:name||`Playlist ${playlists.length+1}`,type:'',detail:''};
+
+  if(mode==='xtream'){
+    p.server=(d.get('server')||'').trim().replace(/\/+$/,'');
+    p.username=(d.get('username')||'').trim();
+    p.password=(d.get('password')||'').trim();
+    if(!p.server||!p.username||!p.password)return msg('Preencha servidor, usuário e senha.','err');
+    if(!/^https?:\/\//i.test(p.server))return msg('O servidor deve começar com http:// ou https://','err');
+    p.type='Xtream Codes';p.detail=p.username;
+  }
+  else if(mode==='m3u'||mode==='m3u8'){
+    p.url=(d.get('url')||'').trim();
+    if(!p.url)return msg('Informe o endereço da playlist.','err');
+    if(!/^https?:\/\//i.test(p.url))return msg('Informe um endereço HTTP ou HTTPS válido.','err');
+    p.type=mode.toUpperCase();p.detail=p.url;
+  }
+  else{
+    if(!pickedFile)return msg('Escolha um arquivo M3U ou M3U8.','err');
+    try{p.content=await pickedFile.text()}catch{return msg('Não foi possível ler o arquivo.','err')}
+    p.type='Arquivo M3U';p.detail=pickedFile.name;
+  }
+
+  msg('Conectando e carregando catálogo...');
+  $('submitBtn').disabled=true;
+
+  try{
+    await loadCatalog(p);
+    playlists=playlists.filter(x=>x.id!==p.id);
+    const toSave = {...p};
+    if(toSave.content && toSave.content.length > 2000000) delete toSave.content;
+    playlists.unshift(toSave);
+    save();
+    form.reset();renderForm();renderSaved();showApp(p);
+    msg('Playlist conectada e catálogo carregado!');
+  }catch(err){
+    msg('Não foi possível conectar: ' + (err.message||'Falha ao carregar esta playlist.'),'err');
+  }finally{
+    $('submitBtn').disabled=false;
+  }
+}
+
+form.onsubmit=submit;
+form.onreset=()=>setTimeout(()=>{pickedFile=null;notice.className='notice'},0);
+
+function parseM3U(txt){
+  const lines=txt.split(/\r?\n/),out=[];
+  let cur=null;
+  for(let line of lines){
+    line=line.trim();
+    if(line.startsWith("#EXTINF")){
+      const name=line.split(",").pop().trim()||"Sem nome";
+      const logo=(line.match(/tvg-logo="([^"]*)"/i)||[])[1]||"";
+      const group=(line.match(/group-title="([^"]*)"/i)||[])[1]||"Sem categoria";
+      cur={name,logo,group};
+    }else if(line&&!line.startsWith("#")&&cur){
+      cur.url=line;
+      cur.id=line;
+      out.push(cur);
+      cur=null;
+    }
+  }
+  return out;
+}
+
+function classifyM3U(entries){
+  const out={live:[],movies:[],series:[]};
+  entries.forEach(i=>{
+    const t=(i.group+" "+i.name+" "+i.url).toLowerCase();
+    if(/series|série|temporada|epis[oó]dio/.test(t))out.series.push(i);
+    else if(/movie|filme|vod|cinema/.test(t)||/\.(mp4|mkv|avi)(\?|$)/i.test(i.url))out.movies.push(i);
+    else out.live.push(i);
+  });
+  return out;
+}
+
+async function loadCatalog(p){
+  let result={live:[],movies:[],series:[]};
+  if(p.type==='Xtream Codes'){
+    const info = await xtreamRequest(p, {});
+    if(info.user_info && Number(info.user_info.auth) === 0) throw new Error("Usuário ou senha recusados.");
+    if(info.user_info && String(info.user_info.status || "").toLowerCase() === "disabled") throw new Error("A conta IPTV está desativada pelo provedor.");
+
+    const actions = ["get_live_streams", "get_vod_streams", "get_series"];
+    const results = await Promise.allSettled(actions.map(action => xtreamRequest(p, { action })));
+    const names = ["canais ao vivo", "filmes", "séries"];
+    const arrays = results.map((r, i) => {
+      if(r.status === "rejected") return [];
+      const value = r.value;
+      if(Array.isArray(value)) return value;
+      if(value && typeof value === "object" && (value.__streamplay_error || value.error || value.message)){
+        throw new Error("O provedor recusou a consulta de " + names[i] + ": " + (value.__streamplay_error || value.error || value.message));
+      }
+      return [];
+    });
+
+    if(results.every(r => r.status === "rejected")) throw (results[0].reason || new Error("Não foi possível consultar o catálogo Xtream."));
+    const [liveData, vodData, seriesData] = arrays;
+
+    if(!liveData.length && !vodData.length && !seriesData.length){
+      const failed = results.map((r, i) => r.status === "rejected" ? names[i] + ": " + (r.reason?.message || "falha na consulta") : null).filter(Boolean);
+      throw new Error("O servidor aceitou a conexão, mas não retornou canais, filmes ou séries." + (failed.length ? " Detalhes: " + failed.join("; ") : ""));
+    }
+
+    const categoryActions = ["get_live_categories", "get_vod_categories", "get_series_categories"];
+    const categoryResults = await Promise.allSettled(categoryActions.map(action => xtreamRequest(p, { action })));
+    const categoryLists = categoryResults.map(r => r.status === "fulfilled" && Array.isArray(r.value) ? r.value : []);
+
+    const base = p.server.trim().replace(/\/+$/, "").replace(/\/player_api\.php$/i, "");
+    const pathPart = v => encodeURIComponent(String(v));
+
+    result.live = liveData.map(x => ({
+      ...x,
+      id: x.stream_id,
+      name: x.name || x.title || "Canal sem nome",
+      logo: x.stream_icon || "",
+      group: categoryName(categoryLists[0], x.category_id),
+      url: base + "/live/" + pathPart(p.user || p.username) + "/" + pathPart(p.pass || p.password) + "/" + pathPart(x.stream_id) + "." + (x.container_extension || "ts")
+    }));
+
+    result.movies = vodData.map(x => ({
+      ...x,
+      id: x.stream_id,
+      name: x.name || x.title || "Filme sem nome",
+      logo: x.stream_icon || "",
+      group: categoryName(categoryLists[1], x.category_id),
+      url: base + "/movie/" + pathPart(p.user || p.username) + "/" + pathPart(p.pass || p.password) + "/" + pathPart(x.stream_id) + "." + (x.container_extension || "mp4")
+    }));
+
+    result.series = seriesData.map(x => ({
+      ...x,
+      id: x.series_id,
+      name: x.name || x.title || "Série sem nome",
+      logo: x.cover || "",
+      group: categoryName(categoryLists[2], x.category_id)
+    }));
+
+    categories = { live: toCats(categoryLists[0]), movies: toCats(categoryLists[1]), series: toCats(categoryLists[2]) };
+  }else{
+    let txt = p.content;
+    if(!txt){
+      if(p.type === 'Arquivo M3U') throw new Error("Importe o arquivo novamente.");
+      const r = await fetch(p.url);
+      if(!r.ok) throw new Error("Servidor respondeu " + r.status);
+      txt = await r.text();
+    }
+    const entries = parseM3U(txt);
+    if(!entries.length) throw new Error("Nenhum conteúdo M3U reconhecido.");
+    result = classifyM3U(entries);
+    categories = { live: catsFrom(result.live), movies: catsFrom(result.movies), series: catsFrom(result.series) };
+  }
+  items = result;
+  return result;
+}
 function categoryName(arr,id){const x=(Array.isArray(arr)?arr:[]).find(c=>String(c.category_id)===String(id));return x?x.category_name:'Sem categoria'}
 function toCats(arr){return (Array.isArray(arr)?arr:[]).map(x=>x.category_name).filter(Boolean)}
 function catsFrom(arr){return [...new Set(arr.map(x=>x.group||'Sem categoria'))]}
-function fillSelect(id,cats){const s=$(id);s.innerHTML='<option value="">Todas as categorias</option>';cats.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;s.append(o)})}
-function showApp(p){active=p;$('setup').style.display='none';$('app').classList.add('active');$('welcome').textContent=p.name;$('liveCount').textContent=`(${items.live.length})`;$('movieCount').textContent=`(${items.movies.length})`;$('seriesCount').textContent=`(${items.series.length})`;fillSelect('liveCats',categories.live);fillSelect('movieCats',categories.movies);fillSelect('seriesCats',categories.series);renderAll();switchTab('live')}
-function switchTab(tab){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.view').forEach(v=>v.hidden=true);$(tab+'View').hidden=false}
+
+function fillSelect(id,cats){
+  const s=$(id);
+  s.innerHTML='<option value="">Todas as categorias</option>';
+  cats.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;s.append(o)});
+}
+
+function showApp(p){
+  active=p;
+  $('setup').style.display='none';
+  $('app').classList.add('active');
+  $('welcome').textContent=p.name;
+  $('liveCount').textContent=`(${items.live.length})`;
+  $('movieCount').textContent=`(${items.movies.length})`;
+  $('seriesCount').textContent=`(${items.series.length})`;
+  fillSelect('liveCats',categories.live);
+  fillSelect('movieCats',categories.movies);
+  fillSelect('seriesCats',categories.series);
+  renderAll();
+  switchTab('live');
+}
+
+function switchTab(tab){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  document.querySelectorAll('.view').forEach(v=>v.hidden=true);
+  $(tab+'View').hidden=false;
+}
+
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
-function filtered(type,search,cat){const q=$(search).value.toLowerCase(),c=$(cat).value;return items[type].filter(x=>(!c||(x.group||'Sem categoria')===c)&&(!q||(x.name||'').toLowerCase().includes(q)))}
-function imageNode(url,cls){if(url){const im=document.createElement('img');im.src=url;im.loading='lazy';im.onerror=()=>im.remove();return im}const d=document.createElement('div');d.className=cls||'noimg';d.textContent='▶';return d}
-function renderLive(){const target=$('liveList');target.innerHTML='';const arr=filtered('live','liveSearch','liveCats');if(!arr.length){target.innerHTML='<div class="empty">Nenhum canal encontrado nesta categoria.</div>';return}arr.forEach((x,i)=>{const b=document.createElement('button');b.className='mediaitem';b.append(imageNode(x.logo),Object.assign(document.createElement('span'),{innerHTML:''}));const span=b.lastChild;const strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=x.name;small.textContent=x.group||'TV ao vivo';span.append(strong,small);b.onclick=()=>playItem(x,'live');target.append(b)})}
-function renderCards(type,targetId,searchId,catId){const target=$(targetId);target.innerHTML='';const arr=filtered(type,searchId,catId);if(!arr.length){target.innerHTML='<div class="empty">Nenhum item encontrado.</div>';return}arr.forEach(x=>{const b=document.createElement('button');b.className='poster';b.append(imageNode(x.logo,'noimg'));const t=document.createElement('strong');t.textContent=x.name;b.append(t);b.onclick=()=>type==='series'?showSeries(x):showMediaDetail(x,type);target.append(b)})}
-function renderAll(){renderLive();renderCards('movies','movieList','movieSearch','movieCats');renderCards('series','seriesList','seriesSearch','seriesCats')}
+
+function filtered(type,search,cat){
+  const q=$(search).value.toLowerCase(),c=$(cat).value;
+  return items[type].filter(x=>(!c||(x.group||'Sem categoria')===c)&&(!q||(x.name||'').toLowerCase().includes(q)));
+}
+
+function imageNode(url,cls){
+  if(url){
+    const im=document.createElement('img');
+    im.src=url;im.loading='lazy';
+    im.onerror=()=>im.remove();
+    return im;
+  }
+  const d=document.createElement('div');d.className=cls||'noimg';d.textContent='▶';return d;
+}
+
+function renderLive(){
+  const target=$('liveList');target.innerHTML='';
+  const arr=filtered('live','liveSearch','liveCats');
+  if(!arr.length){target.innerHTML='<div class="empty">Nenhum canal encontrado nesta categoria.</div>';return}
+  arr.forEach(x=>{
+    const b=document.createElement('button');b.className='mediaitem';
+    b.append(imageNode(x.logo),document.createElement('span'));
+    const span=b.lastChild;
+    const strong=document.createElement('strong'),small=document.createElement('small');
+    strong.textContent=x.name;small.textContent=x.group||'TV ao vivo';
+    span.append(strong,small);
+    b.onclick=()=>playItem(x,'live');
+    target.append(b);
+  });
+}
+
+function renderCards(type,targetId,searchId,catId){
+  const target=$(targetId);target.innerHTML='';
+  const arr=filtered(type,searchId,catId);
+  if(!arr.length){target.innerHTML='<div class="empty">Nenhum item encontrado.</div>';return}
+  arr.forEach(x=>{
+    const b=document.createElement('button');b.className='poster';
+    b.append(imageNode(x.logo,'noimg'));
+    const t=document.createElement('strong');t.textContent=x.name;
+    b.append(t);
+    b.onclick=()=>type==='series'?showSeries(x):showMediaDetail(x,type);
+    target.append(b);
+  });
+}
+
+function renderAll(){
+  renderLive();
+  renderCards('movies','movieList','movieSearch','movieCats');
+  renderCards('series','seriesList','seriesSearch','seriesCats');
+}
+
 ['liveSearch','liveCats'].forEach(id=>$(id).addEventListener(id.endsWith('Search')?'input':'change',renderLive));
 ['movieSearch','movieCats'].forEach(id=>$(id).addEventListener(id.endsWith('Search')?'input':'change',()=>renderCards('movies','movieList','movieSearch','movieCats')));
 ['seriesSearch','seriesCats'].forEach(id=>$(id).addEventListener(id.endsWith('Search')?'input':'change',()=>renderCards('series','seriesList','seriesSearch','seriesCats')));
-function showMediaDetail(x,type){const d=$(type==='movies'?'movieDetail':'seriesDetail');d.className='detail show';d.innerHTML='';const h=document.createElement('h3');h.textContent=x.name;const p=document.createElement('p');p.textContent='Categoria: '+(x.group||'Sem categoria');const b=document.createElement('button');b.className='primary';b.textContent='▶ Reproduzir';b.onclick=()=>playItem(x,type);d.append(h,p,b);d.scrollIntoView({behavior:'smooth',block:'nearest'})}
-async function showSeries(x){currentSeries=x;const d=$('seriesDetail');d.className='detail show';d.innerHTML='<div class="loading">Buscando temporadas e episódios...</div>';d.scrollIntoView({behavior:'smooth',block:'nearest'});if(active.type!=='Xtream Codes'){d.innerHTML='';const h=document.createElement('h3');h.textContent=x.name;const p=document.createElement('p');p.textContent='Esta playlist M3U não informa temporadas/episódios em formato estruturado. Se houver links de episódios, eles aparecem como itens separados na lista.';d.append(h,p);return}
-try{const data=await xtreamRequest(active,{action:'get_series_info',series_id:x.id});d.innerHTML='';const h=document.createElement('h3');h.textContent=x.name;d.append(h);const seasons=data.episodes||{};Object.keys(seasons).sort((a,b)=>Number(a)-Number(b)).forEach(season=>{const sh=document.createElement('div');sh.className='subtabs';const label=document.createElement('b');label.textContent='Temporada '+season;sh.append(label);d.append(sh);(seasons[season]||[]).forEach(ep=>{const b=document.createElement('button');b.className='mediaitem';b.style.width='100%';b.style.margin='5px 0';b.textContent=`${ep.episode_num||''}. ${ep.title||'Episódio'}`;b.onclick=()=>{const ext=ep.container_extension||'mp4';playItem({...ep,name:`${x.name} · ${b.textContent}`,url:`${active.server}/series/${encodeURIComponent(active.username)}/${encodeURIComponent(active.password)}/${ep.id}.${ext}`},'series')};d.append(b)})});if(!Object.keys(seasons).length)d.insertAdjacentHTML('beforeend','<p>O servidor não retornou episódios para esta série.</p>')}catch(e){d.textContent='Não foi possível carregar os episódios: '+e.message}}
-function playItem(x,type){if(!x.url){msgPlayer('Este item não possui um endereço de reprodução.');return}const box=$('playerBox');box.innerHTML='';const video=document.createElement('video');video.controls=true;video.autoplay=true;video.playsInline=true;video.preload='metadata';box.append(video);stopHlsOnly();if(/\.m3u8($|\?)/i.test(x.url)&&window.Hls&&Hls.isSupported()){hls=new Hls();hls.loadSource(x.url);hls.attachMedia(video);hls.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal)msgPlayer('Falha ao abrir o stream. O servidor pode bloquear a reprodução no navegador.')})}else{video.src=x.url;video.play().catch(()=>msgPlayer('Toque em reproduzir no player. Se não iniciar, o formato pode não ser compatível com este navegador.'))}$('nowPlaying').textContent='▶ '+x.name;$('liveDetail').className='detail';}
+
+function showMediaDetail(x,type){
+  const d=$(type==='movies'?'movieDetail':'seriesDetail');
+  d.className='detail show';d.innerHTML='';
+  const h=document.createElement('h3');h.textContent=x.name;
+  const p=document.createElement('p');p.textContent='Categoria: '+(x.group||'Sem categoria');
+  const b=document.createElement('button');b.className='primary';b.textContent='▶ Reproduzir';
+  b.onclick=()=>playItem(x,type);
+  d.append(h,p,b);
+  d.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+async function showSeries(x){
+  currentSeries=x;
+  const d=$('seriesDetail');d.className='detail show';
+  d.innerHTML='<div class="loading">Buscando temporadas e episódios...</div>';
+  d.scrollIntoView({behavior:'smooth',block:'nearest'});
+  if(active.type!=='Xtream Codes'){
+    d.innerHTML='';
+    const h=document.createElement('h3');h.textContent=x.name;
+    const p=document.createElement('p');p.textContent='Esta playlist M3U não informa temporadas/episódios em formato estruturado.';
+    const b=document.createElement('button');b.className='primary';b.textContent='▶ Reproduzir';
+    b.onclick=()=>playItem(x,'series');
+    d.append(h,p,b);
+    return;
+  }
+  try{
+    const data=await xtreamRequest(active,{action:'get_series_info',series_id:x.id});
+    d.innerHTML='';
+    const h=document.createElement('h3');h.textContent=x.name;d.append(h);
+    const seasons=data.episodes||{};
+    const base=active.server.replace(/\/+$/,"").replace(/\/player_api\.php$/i,"");
+    const user=encodeURIComponent(active.user||active.username);
+    const pass=encodeURIComponent(active.pass||active.password);
+
+    Object.keys(seasons).sort((a,b)=>Number(a)-Number(b)).forEach(season=>{
+      const sh=document.createElement('div');sh.className='subtabs';
+      const label=document.createElement('b');label.textContent='Temporada '+season;
+      sh.append(label);d.append(sh);
+      (seasons[season]||[]).forEach(ep=>{
+        const b=document.createElement('button');b.className='mediaitem';
+        b.style.width='100%';b.style.margin='5px 0';
+        b.textContent=`${ep.episode_num||''}. ${ep.title||'Episódio'}`;
+        b.onclick=()=>{
+          const ext=ep.container_extension||'mp4';
+          playItem({...ep,name:`${x.name} · ${b.textContent}`,url:`${base}/series/${user}/${pass}/${ep.id}.${ext}`},'series');
+        };
+        d.append(b);
+      });
+    });
+    if(!Object.keys(seasons).length)d.insertAdjacentHTML('beforeend','<p>O servidor não retornou episódios para esta série.</p>');
+  }catch(e){
+    d.textContent='Não foi possível carregar os episódios: '+e.message;
+  }
+}
+
+function playItem(x,type){
+  if(!x.url){msgPlayer('Este item não possui um endereço de reprodução.');return}
+  if(type!=='live')switchTab('live');
+  const box=$('playerBox');box.innerHTML='';
+  const video=document.createElement('video');
+  video.controls=true;video.autoplay=true;video.playsInline=true;video.preload='metadata';
+  box.append(video);
+  stopHlsOnly();
+  if(/\.m3u8($|\?)/i.test(x.url)&&window.Hls&&Hls.isSupported()){
+    hls=new Hls();
+    hls.loadSource(x.url);
+    hls.attachMedia(video);
+    hls.on(Hls.Events.ERROR,(_,data)=>{
+      if(data.fatal)msgPlayer('Falha ao abrir o stream. O servidor pode bloquear a reprodução no navegador.');
+    });
+  }else{
+    video.src=x.url;
+    video.play().catch(()=>msgPlayer('Toque em reproduzir no player. Se não iniciar, o formato pode não ser compatível com este navegador.'));
+  }
+  $('nowPlaying').textContent='▶ '+x.name;
+  $('liveDetail').className='detail';
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
 function msgPlayer(t){$('nowPlaying').textContent=t}
 function stopHlsOnly(){if(hls){hls.destroy();hls=null}}
-function stopPlayer(){stopHlsOnly();const v=$('playerBox').querySelector('video');if(v)v.pause();$('playerBox').innerHTML='<div class="playerplaceholder"><b>StreamPlay+ Player</b>Selecione um canal para começar a assistir.</div>';$('nowPlaying').textContent='Nenhum canal selecionado'}
-$('fullscreenBtn').onclick=()=>{const box=$('playerBox');if(box.requestFullscreen)box.requestFullscreen();else if(box.webkitRequestFullscreen)box.webkitRequestFullscreen()};
-$('backBtn').onclick=()=>{stopPlayer();$('app').classList.remove('active');$('setup').style.display='block';active=null};
+function stopPlayer(){
+  stopHlsOnly();
+  const v=$('playerBox').querySelector('video');
+  if(v)v.pause();
+  $('playerBox').innerHTML='<div class="playerplaceholder"><b>StreamPlay+ Player</b>Selecione um canal para começar a assistir.</div>';
+  $('nowPlaying').textContent='Nenhum canal selecionado';
+}
+
+$('fullscreenBtn').onclick=()=>{
+  const box=$('playerBox');
+  if(box.requestFullscreen)box.requestFullscreen();
+  else if(box.webkitRequestFullscreen)box.webkitRequestFullscreen();
+};
+
+$('backBtn').onclick=()=>{
+  stopPlayer();
+  $('app').classList.remove('active');
+  $('setup').style.display='block';
+  active=null;
+};
+
 renderForm();renderSaved();
-async function connect(p){msg('Conectando e consultando o catálogo...');try{await loadCatalog(p);renderSaved();showApp(p)}catch(e){msg(e.message||'Falha ao conectar.','err');$('setup').scrollIntoView({behavior:'smooth'})}}
+
+async function connect(p){
+  msg('Conectando e consultando o catálogo...');
+  try{
+    await loadCatalog(p);
+    renderSaved();
+    showApp(p);
+  }catch(e){
+    msg(e.message||'Falha ao conectar.','err');
+    $('setup').scrollIntoView({behavior:'smooth'});
+  }
+}
 })();
-</script></body></html>
+</script>
+</body>
+</html>
