@@ -310,8 +310,13 @@ function catsFrom(arr){return [...new Set(arr.map(x=>x.group||'Sem categoria'))]
 
 function fillSelect(id,cats){
   const s=$(id);
-  s.innerHTML='<option value="">Todas as categorias</option>';
-  cats.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;s.append(o)});
+  const frag=document.createDocumentFragment();
+  const def=document.createElement('option');
+  def.value='';def.textContent='Todas as categorias';
+  frag.append(def);
+  cats.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;frag.append(o)});
+  s.innerHTML='';
+  s.append(frag);
 }
 
 function showApp(p){
@@ -325,14 +330,22 @@ function showApp(p){
   fillSelect('liveCats',categories.live);
   fillSelect('movieCats',categories.movies);
   fillSelect('seriesCats',categories.series);
-  renderAll();
+  renderLive();
   switchTab('live');
 }
+
+let renderedTabs={live:false,movies:false,series:false};
 
 function switchTab(tab){
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
   document.querySelectorAll('.view').forEach(v=>v.hidden=true);
   $(tab+'View').hidden=false;
+  if(!renderedTabs[tab]){
+    renderedTabs[tab]=true;
+    if(tab==='live')renderLive();
+    else if(tab==='movies')renderCards('movies','movieList','movieSearch','movieCats');
+    else if(tab==='series')renderCards('series','seriesList','seriesSearch','seriesCats');
+  }
 }
 
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
@@ -345,18 +358,22 @@ function filtered(type,search,cat){
 function imageNode(url,cls){
   if(url){
     const im=document.createElement('img');
-    im.src=url;im.loading='lazy';
+    im.src=url;im.loading='lazy';im.decoding='async';
     im.onerror=()=>im.remove();
     return im;
   }
   const d=document.createElement('div');d.className=cls||'noimg';d.textContent='▶';return d;
 }
 
-function renderLive(){
-  const target=$('liveList');target.innerHTML='';
+const PAGE_SIZE=120;
+
+function renderLive(limit=PAGE_SIZE){
+  renderedTabs.live=true;
+  const target=$('liveList');
   const arr=filtered('live','liveSearch','liveCats');
   if(!arr.length){target.innerHTML='<div class="empty">Nenhum canal encontrado nesta categoria.</div>';return}
-  arr.forEach(x=>{
+  const frag=document.createDocumentFragment();
+  arr.slice(0,limit).forEach(x=>{
     const b=document.createElement('button');b.className='mediaitem';
     b.append(imageNode(x.logo),document.createElement('span'));
     const span=b.lastChild;
@@ -364,33 +381,52 @@ function renderLive(){
     strong.textContent=x.name;small.textContent=x.group||'TV ao vivo';
     span.append(strong,small);
     b.onclick=()=>playItem(x,'live');
-    target.append(b);
+    frag.append(b);
   });
+  if(arr.length>limit){
+    const more=document.createElement('button');
+    more.className='secondary';more.style.width='100%';more.style.marginTop='8px';
+    more.textContent=`Carregar mais (${arr.length-limit} restantes)`;
+    more.onclick=()=>renderLive(limit+PAGE_SIZE);
+    frag.append(more);
+  }
+  target.innerHTML='';
+  target.append(frag);
 }
 
-function renderCards(type,targetId,searchId,catId){
-  const target=$(targetId);target.innerHTML='';
+function renderCards(type,targetId,searchId,catId,limit=PAGE_SIZE){
+  renderedTabs[type]=true;
+  const target=$(targetId);
   const arr=filtered(type,searchId,catId);
   if(!arr.length){target.innerHTML='<div class="empty">Nenhum item encontrado.</div>';return}
-  arr.forEach(x=>{
+  const frag=document.createDocumentFragment();
+  arr.slice(0,limit).forEach(x=>{
     const b=document.createElement('button');b.className='poster';
     b.append(imageNode(x.logo,'noimg'));
     const t=document.createElement('strong');t.textContent=x.name;
     b.append(t);
     b.onclick=()=>type==='series'?showSeries(x):showMediaDetail(x,type);
-    target.append(b);
+    frag.append(b);
   });
+  if(arr.length>limit){
+    const more=document.createElement('button');
+    more.className='secondary';more.style.gridColumn='1 / -1';
+    more.textContent=`Carregar mais (${arr.length-limit} restantes)`;
+    more.onclick=()=>renderCards(type,targetId,searchId,catId,limit+PAGE_SIZE);
+    frag.append(more);
+  }
+  target.innerHTML='';
+  target.append(frag);
 }
 
-function renderAll(){
-  renderLive();
-  renderCards('movies','movieList','movieSearch','movieCats');
-  renderCards('series','seriesList','seriesSearch','seriesCats');
-}
+function debounce(fn,ms=250){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}}
 
-['liveSearch','liveCats'].forEach(id=>$(id).addEventListener(id.endsWith('Search')?'input':'change',renderLive));
-['movieSearch','movieCats'].forEach(id=>$(id).addEventListener(id.endsWith('Search')?'input':'change',()=>renderCards('movies','movieList','movieSearch','movieCats')));
-['seriesSearch','seriesCats'].forEach(id=>$(id).addEventListener(id.endsWith('Search')?'input':'change',()=>renderCards('series','seriesList','seriesSearch','seriesCats')));
+$('liveSearch').addEventListener('input',debounce(()=>renderLive()));
+$('liveCats').addEventListener('change',()=>renderLive());
+$('movieSearch').addEventListener('input',debounce(()=>renderCards('movies','movieList','movieSearch','movieCats')));
+$('movieCats').addEventListener('change',()=>renderCards('movies','movieList','movieSearch','movieCats'));
+$('seriesSearch').addEventListener('input',debounce(()=>renderCards('series','seriesList','seriesSearch','seriesCats')));
+$('seriesCats').addEventListener('change',()=>renderCards('series','seriesList','seriesSearch','seriesCats'));
 
 function showMediaDetail(x,type){
   const d=$(type==='movies'?'movieDetail':'seriesDetail');
@@ -489,6 +525,7 @@ $('fullscreenBtn').onclick=()=>{
 
 $('backBtn').onclick=()=>{
   stopPlayer();
+  renderedTabs={live:false,movies:false,series:false};
   $('app').classList.remove('active');
   $('setup').style.display='block';
   active=null;
