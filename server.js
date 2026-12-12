@@ -1,3 +1,4 @@
+
 const express = require("express");
 const path = require("path");
 
@@ -12,32 +13,60 @@ app.get("/health", (req, res) => {
 
 app.post("/api/xtream", async (req, res) => {
   try {
-    const { server, username, password, action, category_id } = req.body || {};
+    const {
+      server,
+      username,
+      password,
+      ...params
+    } = req.body || {};
 
     if (!server || !username || !password) {
-      return res.status(400).json({ error: "Preencha servidor, usuário e senha." });
+      return res.status(400).json({
+        error: "Preencha servidor, usuário e senha."
+      });
     }
 
     const base = new URL(server);
+
     if (!["http:", "https:"].includes(base.protocol)) {
-      return res.status(400).json({ error: "Endereço do servidor inválido." });
+      return res.status(400).json({
+        error: "Endereço do servidor inválido."
+      });
     }
 
-    const url = new URL("/player_api.php", base.origin);
-    url.searchParams.set("username", username);
-    url.searchParams.set("password", password);
+    base.search = "";
+    base.hash = "";
 
-    if (action) url.searchParams.set("action", action);
-    if (category_id) url.searchParams.set("category_id", category_id);
+    let endpoint;
 
-    const response = await fetch(url, {
+    if (/\/player_api\.php$/i.test(base.pathname)) {
+      endpoint = base;
+    } else {
+      base.pathname = base.pathname.replace(/\/+$/, "") + "/";
+      endpoint = new URL("player_api.php", base);
+    }
+
+    endpoint.searchParams.set("username", username);
+    endpoint.searchParams.set("password", password);
+
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined && value !== null && value !== "") {
+        endpoint.searchParams.set(key, String(value));
+      }
+    }
+
+    const response = await fetch(endpoint, {
+      method: "GET",
+      headers: {
+        "Accept": "application/json"
+      },
       signal: AbortSignal.timeout(25000)
     });
 
     const data = await response.text();
 
     res.status(response.status)
-      .type(response.headers.get("content-type") || "application/json")
+      .type(response.headers.get("content-type") || "text/plain")
       .send(data);
 
   } catch (error) {
