@@ -267,7 +267,7 @@ async function loadCatalog(p){
       name: x.name || x.title || "Canal sem nome",
       logo: x.stream_icon || "",
       group: categoryName(categoryLists[0], x.category_id),
-      url: base + "/live/" + pathPart(p.user || p.username) + "/" + pathPart(p.pass || p.password) + "/" + pathPart(x.stream_id) + "." + (x.container_extension || "ts")
+      url: base + "/live/" + pathPart(p.user || p.username) + "/" + pathPart(p.pass || p.password) + "/" + pathPart(x.stream_id) + ".m3u8"
     }));
 
     result.movies = vodData.map(x => ({
@@ -427,7 +427,6 @@ $('movieSearch').addEventListener('input',debounce(()=>renderCards('movies','mov
 $('movieCats').addEventListener('change',()=>renderCards('movies','movieList','movieSearch','movieCats'));
 $('seriesSearch').addEventListener('input',debounce(()=>renderCards('series','seriesList','seriesSearch','seriesCats')));
 $('seriesCats').addEventListener('change',()=>renderCards('series','seriesList','seriesSearch','seriesCats'));
-
 async function showSeries(x){
   currentSeries=x;
   const d=$('seriesDetail');d.className='detail show';
@@ -477,20 +476,38 @@ function playItem(x,type){
   if(type!=='live')switchTab('live');
   const box=$('playerBox');box.innerHTML='';
   const video=document.createElement('video');
-  video.controls=true;video.autoplay=true;video.playsInline=true;video.preload='metadata';
+  video.controls=true;video.autoplay=true;video.playsInline=true;video.preload='auto';
   box.append(video);
   stopHlsOnly();
-  if(/\.m3u8($|\?)/i.test(x.url)&&window.Hls&&Hls.isSupported()){
-    hls=new Hls();
-    hls.loadSource(x.url);
+
+  let streamUrl=x.url;
+  if(type==='live'&&/\.ts($|\?)/i.test(streamUrl)){
+    streamUrl=streamUrl.replace(/\.ts($|\?)/i,'.m3u8$1');
+  }
+
+  const playNative=(url)=>{
+    video.src=url;
+    video.play().catch(()=>msgPlayer('Toque em play no vídeo para iniciar.'));
+  };
+
+  if(/\.m3u8($|\?)/i.test(streamUrl)&&window.Hls&&Hls.isSupported()){
+    hls=new Hls({enableWorker:true,lowLatencyMode:true});
+    hls.loadSource(streamUrl);
     hls.attachMedia(video);
+    hls.on(Hls.Events.MANIFEST_PARSED,()=>{
+      video.play().catch(()=>msgPlayer('Toque em play no vídeo para iniciar.'));
+    });
     hls.on(Hls.Events.ERROR,(_,data)=>{
-      if(data.fatal)msgPlayer('Falha ao abrir o stream. O servidor pode bloquear a reprodução no navegador.');
+      if(data.fatal){
+        stopHlsOnly();
+        playNative(x.url);
+        msgPlayer('Tentando modo alternativo para: '+x.name);
+      }
     });
   }else{
-    video.src=x.url;
-    video.play().catch(()=>msgPlayer('Toque em reproduzir no player. Se não iniciar, o formato pode não ser compatível com este navegador.'));
+    playNative(streamUrl);
   }
+
   $('nowPlaying').textContent='▶ '+x.name;
   const ld=$('liveDetail');
   ld.innerHTML='';
